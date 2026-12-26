@@ -74,11 +74,13 @@ export const JellyTimer = forwardRef(function JellyTimer(
 });
 
 function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
-  const svg = slot.querySelector("svg"), root = svg.firstElementChild, ns = svg.namespaceURI, reduce = matchMedia("(prefers-reduced-motion:reduce)"), paths = [ ...root.children ], stroke = (d, width, color = "#fff") => function(tag, attrs, parent = root) {
+  const svg = slot.querySelector("svg"), root = svg.firstElementChild, ns = svg.namespaceURI, reduce = matchMedia("(prefers-reduced-motion:reduce)"), paths = [ ...root.children ];
+  function add(tag, attrs, parent = root) {
     const n = document.createElementNS(ns, tag);
     for (const [key, value] of Object.entries(attrs)) n.setAttribute(key, value);
     return parent.append(n), n;
-  }("path", {
+  }
+  const stroke = (d, width, color = "#fff") => add("path", {
     d: d,
     fill: "none",
     stroke: color,
@@ -87,7 +89,7 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
     "stroke-linejoin": "round"
   });
   let check, trend, on = !1, tick = 0;
-  const box = svg.getAttribute("data-color") || "#339CFF", clamp = n => Math.min(1, Math.max(n, 0)), ease = n => (n = clamp(n)) * n * (3 - 2 * n), scale = (x, y = x) => "scale(" + x + " " + y + ")", move = (x, y) => "translate(" + x + " " + y + ")", set = (node, v) => node.setAttribute("transform", v), opacity = (node, x) => node.setAttribute("opacity", clamp(x)), around = (x, y, tr) => move(x, y) + tr + move(-x, -y), windowed = (t, start, end, ramp = .14) => ease((t - start) / ramp) * ease((end - t) / ramp), beat = (t, a, b, c) => ((t, p = .4) => t < p ? ease(t / p) : 1 - ease((t - p) / (1 - p)))((t - a) / (c - a), (b - a) / (c - a));
+  const box = svg.getAttribute("data-color") || "#339CFF", clamp = n => Math.min(1, Math.max(n, 0)), ease = n => (n = clamp(n)) * n * (3 - 2 * n), scale = (x, y = x) => "scale(" + x + " " + y + ")", move = (x, y) => "translate(" + x + " " + y + ")", rot = a => "rotate(" + a + ")", set = (node, v) => node.setAttribute("transform", v), opacity = (node, x) => node.setAttribute("opacity", clamp(x)), around = (x, y, tr) => move(x, y) + tr + move(-x, -y), windowed = (t, start, end, ramp = .14) => ease((t - start) / ramp) * ease((end - t) / ramp), beat = (t, a, b, c) => ((t, p = .4) => t < p ? ease(t / p) : 1 - ease((t - p) / (1 - p)))((t - a) / (c - a), (b - a) / (c - a));
   trend = stroke("M0-5.2A6.8 6.8 0 1 1-.01-5.2", 1.34), check = stroke("M-3.3 1.3L-.7 3.9 3.8-.9", 2.15);
   const colorMap = {
     Timer: "#FF491D"
@@ -95,24 +97,92 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
   for (const node of [ root, ...root.querySelectorAll("[fill],[stroke]") ]) for (const key of [ "fill", "stroke" ]) node.getAttribute(key) === box && parts.push([ node, key ]);
   const from = [ 1, 3, 5 ].map(i => parseInt(box.slice(i, i + 2), 16)), to = from.map((c, k) => "#FF602D" === box ? parseInt(colorMap.Timer.slice(1 + 2 * k, 3 + 2 * k), 16) : Math.round(.91 * c));
   let previous = "";
-  function tint(amount) {
-    const color = amount <= 0 ? box : "#" + from.map((c, k) => Math.round(c + (to[k] - c) * amount).toString(16).padStart(2, "0")).join("");
-    if (previous !== color) for (const [node, key] of parts) node.setAttribute(key, color);
-    previous = color;
-  }
-  function paint(t, v) {
-    {
-      const progress = ease((t - .06) / .387), hit = (windowed(t, .427, .994, .102), beat(t, .478, .638, .8));
-      set(paths[0], move(0, 1.65 * beat(t, 0, .059, .138)));
-      const angle = (360 * progress - 12 * beat(t, 0, .06, .138)) * Math.PI / 180, m = windowed(t, .438, .981, .156), k = windowed(t, .498, .963, .164), x = -.77 * m, y = 1.6 + 2.43 * m, d = "M" + -3.92 * m + " " + (1.6 - .61 * m) + "L" + x + " " + y + "L" + ((5.55 - 1.1 * windowed(t, .028, .53, .09)) * Math.sin(angle) * (1 - m) + 4.01 * k) + " " + ((1.6 - (5.55 - 1.1 * windowed(t, .028, .53, .09)) * Math.cos(angle)) * (1 - m) + m * (1.58 - 2.57 * k));
-      paths[3].setAttribute("d", d), set(paths[4], move(x, y - 1.6) + around(0, 1.6, scale(1 - .4 * m))), 
-      opacity(paths[4], 1 - m), ((path, v) => {
-        path.setAttribute("pathLength", "1"), path.setAttribute("stroke-dasharray", "1 1"), 
-        path.setAttribute("stroke-dashoffset", 1 - clamp(v)), opacity(path, 8 * v);
-      })(trend, progress), opacity(trend, .42 * (1 - ease((t - .428) / .122)) * ease(18 * progress)), 
-      opacity(check, 0), set(root, around(0, 1.6, scale(1 + .078 * hit - .018 * beat(t, .755, .826, .952))));
+  const marks = [], restoreFrame = [], pigments = new Map;
+  function clearFrame() {
+    for (let i = restoreFrame.length - 1; i >= 0; i--) {
+      const [n, k, x] = restoreFrame[i];
+      null == x ? n.removeAttribute(k) : n.setAttribute(k, x);
     }
-    beat(t, 0, .193, .46), beat(t, .407, .557, .765);
+    restoreFrame.length = 0;
+  }
+  marks.push(add("path", {
+    fill: "none",
+    stroke: "#FFC544",
+    d: "M0-1.35V1.35",
+    "stroke-width": 1.85,
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    opacity: 0
+  })), marks.push(add("path", {
+    fill: "none",
+    stroke: "#FFC544",
+    d: "M0-1.35V1.35",
+    "stroke-width": 1.85,
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    opacity: 0
+  }));
+  let frameTime = 1, frameState = 0;
+  function paint(t, v) {
+    clearFrame(), function(t) {
+      {
+        const progress = ease((t - .06) / .387), hit = (windowed(t, .427, .994, .102), beat(t, .478, .638, .8));
+        set(paths[0], move(0, 1.65 * beat(t, 0, .059, .138)));
+        const angle = (360 * progress - 12 * beat(t, 0, .06, .138)) * Math.PI / 180, m = windowed(t, .438, .981, .156), k = windowed(t, .498, .963, .164), x = -.77 * m, y = 1.6 + 2.43 * m, d = "M" + -3.92 * m + " " + (1.6 - .61 * m) + "L" + x + " " + y + "L" + ((5.55 - 1.1 * windowed(t, .028, .53, .09)) * Math.sin(angle) * (1 - m) + 4.01 * k) + " " + ((1.6 - (5.55 - 1.1 * windowed(t, .028, .53, .09)) * Math.cos(angle)) * (1 - m) + m * (1.58 - 2.57 * k));
+        paths[3].setAttribute("d", d), set(paths[4], move(x, y - 1.6) + around(0, 1.6, scale(1 - .4 * m))), 
+        opacity(paths[4], 1 - m), ((path, v) => {
+          path.setAttribute("pathLength", "1"), path.setAttribute("stroke-dasharray", "1 1"), 
+          path.setAttribute("stroke-dashoffset", 1 - clamp(v)), opacity(path, 8 * v);
+        })(trend, progress), opacity(trend, .42 * (1 - ease((t - .428) / .122)) * ease(18 * progress)), 
+        opacity(check, 0), set(root, around(0, 1.6, scale(1 + .078 * hit - .018 * beat(t, .755, .826, .952))));
+      }
+      beat(t, 0, .193, .46), beat(t, .407, .557, .765);
+    }(t), frameTime = t, frameState = v;
+  }
+  function tint(amount) {
+    clearFrame(), function(amount) {
+      const color = amount <= 0 ? box : "#" + from.map((c, k) => Math.round(c + (to[k] - c) * amount).toString(16).padStart(2, "0")).join("");
+      if (previous !== color) for (const [node, key] of parts) node.setAttribute(key, color);
+      previous = color;
+    }(amount);
+    const t = frameTime, v = frameState, B = (a, b, c) => beat(t, a, b, c), E = (a, b) => ease((t - a) / (b - a)), gold = (B(.015, .33, .8), 
+    B(.16, .49, .87), B(.55, .71, .91), clamp(v), "#FFC544"), change = (el, key, value) => {
+      restoreFrame.push([ el, key, el.getAttribute(key) ]), el.setAttribute(key, value);
+    }, mark = (i, x, y, h, r = 0, z = 1) => {
+      const n = marks[i];
+      opacity(n, h), set(n, move(x, y) + rot(r) + scale(Math.max(.01, z * (.38 + .62 * h))));
+    };
+    switch ("Timer") {
+     case "Timer":
+      {
+        const h = E(.4, .54) - E(.84, .99);
+        ((i, c, k, attr, via) => {
+          if (k <= 0) return;
+          const el = root;
+          let nodes = pigments.get(el);
+          nodes || (nodes = [ el, ...el.querySelectorAll("[fill],[stroke]") ], pigments.set(el, nodes));
+          for (const node of nodes) for (const key of [ "fill", "stroke" ]) {
+            const raw = node.getAttribute(key) || (null === key && node === el ? box : "");
+            if (!/^#[a-f0-9]{6}$/i.test(raw) || "#ffffff" === raw.toLowerCase()) continue;
+            const mid = via && 2 * clamp(k), src = mid > 1 ? via : raw, dst = mid && mid <= 1 ? via : "#22CA91", f = mid ? mid > 1 ? mid - 1 : mid : clamp(k), value = "#" + [ 1, 3, 5 ].map(j => {
+              const h = parseInt(src.slice(j, j + 2), 16), l = parseInt(dst.slice(j, j + 2), 16);
+              return Math.round(h + (l - h) * f).toString(16).padStart(2, "0");
+            }).join("");
+            change(node, key, value);
+          }
+        })(0, 0, h, 0, gold), ((i, x, y, r = 0, sx = 1, sy = sx, cx = 0, cy = 0) => {
+          if (!x && !y && !r && 1 === sx && 1 === sy) return;
+          const el = i < 0 ? root : paths[i];
+          change(el, "transform", move(x, y) + around(cx, cy, rot(r) + scale(sx, sy)) + (el.getAttribute("transform") || ""));
+        })(-1, 0, -1.35 * B(.46, .59, .79) + .42 * B(.71, .78, .93), 0, 1 + .054 * h), ((x, y, h, r = 0, dist = 3) => {
+          for (let i = 0; i < 2; i++) {
+            const d = i ? 1 : -1, ang = (r + 27 * d) * Math.PI / 180;
+            mark(i, x + Math.sin(ang) * (dist + 2 * h), y - Math.cos(ang) * (dist + 2 * h), h, r + 27 * d);
+          }
+        })(7, -7, B(.44, .56, .77), 41, 3);
+        break;
+      }
+    }
   }
   const wrap = document.createElementNS(ns, "g");
   svg.append(wrap), wrap.append(root);
@@ -122,9 +192,8 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
   function renderContact() {
     {
       const p = .86 * pressure;
-      return void set(wrap, move(0, 1.12 * p) + (a = -2.2 * p, "rotate(" + a + ")") + scale(1 - .048 * p, 1 - .159 * p));
+      return void set(wrap, move(0, 1.12 * p) + rot(-2.2 * p) + scale(1 - .048 * p, 1 - .159 * p));
     }
-    var a;
   }
   function rest() {
     pressure = velocity = latchV = travel = 0, age = 1 / 0, again = !1, phase = follow = Number(on), 
@@ -133,9 +202,9 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
   }
   function step(time) {
     tick = 0;
-    const dt = Math.min(.05, Math.max(1e-4, .001 * (time - clock)));
+    const dt = Math.min(.05, Math.max(1e-4, 1e-9 * Math.round(1e6 * (time - clock))));
     if (clock = time, reduce.matches) return void rest();
-    age += 1e3 * dt * speed;
+    age += 1e3 * dt * speed, again && (age = Math.min(age, 1880));
     const pushing = down || time < until, target = pushing ? 1 : 0;
     for (let k = 0; k < 8; k++) {
       const h = dt / 8;
@@ -144,10 +213,10 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
     }
     Math.abs(pressure - target) + Math.abs(velocity) < .007 && (pressure = target, velocity = 0), 
     Math.abs(tail - target) + Math.abs(tailV) < .004 && pressure === target && (tail = target, 
-    tailV = 0), renderContact(), position < 1 && (rate += ((again ? 2.75 : 1) - rate) * (1 - Math.exp(18 * -dt)), 
-    position = clamp(position + 1e3 * dt * speed * rate / 2300), paint(position), 1 === position && again && (position = 0, 
-    again = !1, rate = 1, age = 0));
-    const t = again ? 2300 * position : age;
+    tailV = 0), renderContact(), position < 1 && (rate += ((again ? 1.36 : 1) - rate) * (1 - Math.exp(18 * -dt)), 
+    position = clamp(position + 1e3 * dt * speed * rate / 2300), paint(position, 0), 
+    1 === position && again && (position = 0, again = !1, rate = 1, age = Math.min(age, 1880)));
+    const t = age;
     tint(ease(t / 255) * (1 - ease((t - 1880) / 510))), syncCuts?.(), (velocity || pressure !== target || !down && pushing || position < 1 || age < 2390 || latchV) && (tick = requestAnimationFrame(step));
   }
   function start() {
@@ -157,24 +226,29 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
     !down || null != e.pointerId && e.pointerId !== heldId || (heldId = null, down = !1, 
     start());
   }
-  function trigger() {
-    "hover" !== mode && sound?.(), reduce.matches ? rest() : (1 === position ? (position = 0, 
-    rate = 1, age = 0) : position > .1 && (again = !0), start());
+  function trigger(event) {
+    if ("hover" !== mode && sound?.(), event?.isTrusted && 0 === event.detail) return cancelAnimationFrame(tick), 
+    tick = 0, void rest();
+    reduce.matches ? rest() : (1 === position ? (position = 0, rate = 1, age = 0) : position > .1 && (again = !0, 
+    age > 1880 && (age = 255 * (1 - clamp((age - 1880) / 510)))), start());
   }
   function reset() {
     cancelAnimationFrame(tick), tick = 0, on = down = !1, heldId = null, rate = 1, until = 0, 
     rest();
   }
-  const pairs = [ [ "pointerdown", function(e) {
+  const pairs = "manual" === mode ? [] : [ [ "pointerdown", function(e) {
     0 === e.button && !1 !== e.isPrimary && null === heldId && (heldId = e.pointerId, 
     down = !0, contactTime = performance.now(), until = contactTime + 68, reduce.matches || start());
   } ], ...[ "pointercancel", "pointerleave", "pointerup", "blur", "lostpointercapture" ].map(event => [ event, release ]) ];
   if ("click" === mode && pairs.push([ "click", trigger ]), "hover" === mode) {
-    const hover = () => {
-      trigger();
+    let inside = !1;
+    const enter = e => {
+      "touch" === e.pointerType || inside || e.buttons || (inside = !0, trigger());
+    }, leave = () => {
+      inside = !1;
     };
-    pairs.push([ "pointerenter", hover ], [ "focus", hover ], [ "pointerleave", () => {} ], [ "blur", () => {} ], [ "click", e => {
-      0 !== e.detail && "touch" !== e.pointerType || trigger();
+    pairs.push([ "pointerenter", enter ], [ "pointerleave", leave ], [ "pointercancel", leave ], [ "blur", leave ], [ "click", e => {
+      inside || trigger(e);
     } ]);
   }
   for (const [key, f] of pairs) button.addEventListener(key, f);

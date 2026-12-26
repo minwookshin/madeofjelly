@@ -103,29 +103,82 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
   for (const node of [ root, ...root.querySelectorAll("[fill],[stroke]") ]) for (const key of [ "fill", "stroke" ]) node.getAttribute(key) === box && parts.push([ node, key ]);
   const from = [ 1, 3, 5 ].map(i => parseInt(box.slice(i, i + 2), 16)), to = from.map((c, k) => "#FF602D" === box ? parseInt(colorMap.Like.slice(1 + 2 * k, 3 + 2 * k), 16) : Math.round(.91 * c));
   let previous = "";
-  function tint(amount) {
-    const color = amount <= 0 ? box : "#" + from.map((c, k) => Math.round(c + (to[k] - c) * amount).toString(16).padStart(2, "0")).join("");
-    if (previous !== color) for (const [node, key] of parts) node.setAttribute(key, color);
-    previous = color;
+  const restoreFrame = [], pigments = new Map;
+  function clearFrame() {
+    for (let i = restoreFrame.length - 1; i >= 0; i--) {
+      const [n, k, x] = restoreFrame[i];
+      null == x ? n.removeAttribute(k) : n.setAttribute(k, x);
+    }
+    restoreFrame.length = 0;
   }
+  let frameTime = 1, frameState = 0;
   function paint(t, v) {
-    const lift = beat(t, 0, .193, .46);
-    beat(t, .407, .557, .765);
-    {
-      const second = beat(t, .414, .547, .812), expression = ease((t - .136) / .198);
-      set(root, move(0, -.81 * lift) + rot(-8 * (1 - v) - 6 * lift + 2 * second) + scale(1 + .109 * lift + .041 * second, 1 + .139 * lift + .03 * second)), 
-      opacity(paths[1], .38 * (1 - v)), opacity(paths[2], .38 * (1 - v)), set(joy, move(0, .68 * (1 - expression)) + scale(.76 + .24 * expression + .09 * second)), 
-      opacity(joy, expression), dust.forEach((el, i) => {
-        const u = clamp((t - .096 - i % 3 * .032) / .63), a = i * Math.PI / 3 + .18 * u - 1.39, r = 11.7 + (i % 2 ? 5.45 : 7.1) * (u => 1 - (1 - clamp(u)) ** 3)(u), strength = beat(u, 0, .28, 1);
-        set(el, move(Math.cos(a) * r, Math.sin(a) * r + 2.7 * u * u) + rot((i % 2 ? 1 : -1) * u * 35) + scale(.38 + .57 * strength)), 
-        opacity(el, ((t, start, end, ramp = .14) => ease((t - 0) / ramp) * ease((end - t) / ramp))(u, 0, 1, .23));
-      });
+    clearFrame(), function(t, v) {
+      const lift = beat(t, 0, .193, .46);
+      beat(t, .407, .557, .765);
+      {
+        const second = beat(t, .414, .547, .812), expression = ease((t - .136) / .198);
+        set(root, move(0, -.81 * lift) + rot(-8 * (1 - v) - 6 * lift + 2 * second) + scale(1 + .109 * lift + .041 * second, 1 + .139 * lift + .03 * second)), 
+        opacity(paths[1], .38 * (1 - v)), opacity(paths[2], .38 * (1 - v)), set(joy, move(0, .68 * (1 - expression)) + scale(.76 + .24 * expression + .09 * second)), 
+        opacity(joy, expression), dust.forEach((el, i) => {
+          const u = clamp((t - .096 - i % 3 * .032) / .63), a = i * Math.PI / 3 + .18 * u - 1.39, r = 11.7 + (i % 2 ? 5.45 : 7.1) * (u => 1 - (1 - clamp(u)) ** 3)(u), strength = beat(u, 0, .28, 1);
+          set(el, move(Math.cos(a) * r, Math.sin(a) * r + 2.7 * u * u) + rot((i % 2 ? 1 : -1) * u * 35) + scale(.38 + .57 * strength)), 
+          opacity(el, ((t, start, end, ramp = .14) => ease((t - 0) / ramp) * ease((end - t) / ramp))(u, 0, 1, .23));
+        });
+      }
+    }(t, v), frameTime = t, frameState = v;
+  }
+  function tint(amount) {
+    clearFrame(), function(amount) {
+      const color = amount <= 0 ? box : "#" + from.map((c, k) => Math.round(c + (to[k] - c) * amount).toString(16).padStart(2, "0")).join("");
+      if (previous !== color) for (const [node, key] of parts) node.setAttribute(key, color);
+      previous = color;
+    }(amount);
+    const t = frameTime, v = frameState, B = (a, b, c) => beat(t, a, b, c), gold = (B(.015, .33, .8), 
+    B(.16, .49, .87), B(.55, .71, .91), clamp(v), "#FFC544"), change = (el, key, value) => {
+      restoreFrame.push([ el, key, el.getAttribute(key) ]), el.setAttribute(key, value);
+    }, dye = (i, c, k, attr, via) => {
+      if (k <= 0) return;
+      const el = "number" == typeof i ? i < 0 ? root : paths[i] : i;
+      let nodes = pigments.get(el);
+      nodes || (nodes = [ el, ...el.querySelectorAll("[fill],[stroke]") ], pigments.set(el, nodes));
+      for (const node of nodes) for (const key of [ "fill", "stroke" ]) {
+        const raw = node.getAttribute(key) || (attr === key && node === el ? box : "");
+        if (!/^#[a-f0-9]{6}$/i.test(raw) || "#ffffff" === raw.toLowerCase()) continue;
+        const mid = via && 2 * clamp(k), src = mid > 1 ? via : raw, dst = mid && mid <= 1 ? via : c, f = mid ? mid > 1 ? mid - 1 : mid : clamp(k), value = "#" + [ 1, 3, 5 ].map(j => {
+          const h = parseInt(src.slice(j, j + 2), 16), l = parseInt(dst.slice(j, j + 2), 16);
+          return Math.round(h + (l - h) * f).toString(16).padStart(2, "0");
+        }).join("");
+        change(node, key, value);
+      }
+    };
+    switch ("Like") {
+     case "Like":
+      {
+        const b = B(.12, .32, .73);
+        for (let i = 0; i < 6; i++) dye(dust[i], [ gold, "#FF4769", "#977AFF" ][i % 3], b);
+        ((i, x, y, r = 0, sx = 1, sy = sx, cx = 0, cy = 0) => {
+          if (!x && !y && !r && 1 === sx && 1 === sy) return;
+          const el = i < 0 ? root : paths[i];
+          change(el, "transform", move(x, y) + ((x, y, tr) => move(x, y) + tr + move(-x, -y))(cx, cy, rot(r) + scale(sx, sy)) + (el.getAttribute("transform") || ""));
+        })(-1, 0, -.48 * b, 4 * b, 1 + .036 * b);
+        break;
+      }
     }
   }
   const wrap = document.createElementNS(ns, "g");
   svg.append(wrap), wrap.append(root);
   const syncCuts = cut?.(svg);
-  let pressure = 0, velocity = 0, down = !1, until = 0, clock = 0, position = 0, again = !1, rate = 1, travel = 0, latchV = 0, heldId = null, age = 1 / 0, contactTime = -1 / 0, tail = 0, tailV = 0, phase = 0, phaseV = 0, follow = 0, followV = 0, accent = 1;
+  let pressure = 0, velocity = 0, down = !1, until = 0, clock = 0, position = 0, again = !1, rate = 1, travel = 0, latchV = 0, heldId = null, age = 1 / 0, contactTime = -1 / 0;
+  const fade = {
+    Bell: 700,
+    Camera: 650,
+    Mail: 900,
+    Lock: 850,
+    Music: 890,
+    Timer: 1880
+  }.Like ?? 980 * .59;
+  let tail = 0, tailV = 0, phase = 0, phaseV = 0, follow = 0, followV = 0, accent = 1;
   function advance(h, pushing) {}
   function renderContact() {
     {
@@ -140,9 +193,9 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
   }
   function step(time) {
     tick = 0;
-    const dt = Math.min(.05, Math.max(1e-4, .001 * (time - clock)));
+    const dt = Math.min(.05, Math.max(1e-4, 1e-9 * Math.round(1e6 * (time - clock))));
     if (clock = time, reduce.matches) return void rest();
-    age += 1e3 * dt * speed;
+    age += 1e3 * dt * speed, again && (age = Math.min(age, fade));
     const pushing = down || time < until, target = pushing ? 1 : 0;
     for (let k = 0; k < 8; k++) {
       const h = dt / 8;
@@ -166,28 +219,29 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
     !down || null != e.pointerId && e.pointerId !== heldId || (heldId = null, down = !1, 
     start());
   }
-  function trigger() {
-    on = !on, button.setAttribute("aria-pressed", String(on)), "hover" !== mode && sound?.(), 
+  function trigger(event) {
+    if (on = !on, button.setAttribute("aria-pressed", String(on)), "hover" !== mode && sound?.(), 
+    event?.isTrusted && 0 === event.detail) return cancelAnimationFrame(tick), tick = 0, 
+    void rest();
     reduce.matches ? rest() : start();
   }
   function reset() {
     cancelAnimationFrame(tick), tick = 0, on = down = !1, heldId = null, rate = 1, until = 0, 
     button.setAttribute("aria-pressed", "false"), rest();
   }
-  const pairs = [ [ "pointerdown", function(e) {
+  const pairs = "manual" === mode ? [] : [ [ "pointerdown", function(e) {
     0 === e.button && !1 !== e.isPrimary && null === heldId && (heldId = e.pointerId, 
     down = !0, contactTime = performance.now(), until = contactTime + 68, reduce.matches || start());
   } ], ...[ "pointercancel", "pointerleave", "pointerup", "blur", "lostpointercapture" ].map(event => [ event, release ]) ];
   if ("click" === mode && pairs.push([ "click", trigger ]), "hover" === mode) {
-    const hover = () => {
-      on || trigger();
+    let inside = !1;
+    const enter = e => {
+      "touch" === e.pointerType || inside || e.buttons || (inside = !0, on || trigger());
+    }, leave = () => {
+      inside && on && trigger(), inside = !1;
     };
-    pairs.push([ "pointerenter", hover ], [ "focus", hover ], [ "pointerleave", () => {
-      on && trigger();
-    } ], [ "blur", () => {
-      on && trigger();
-    } ], [ "click", e => {
-      0 !== e.detail && "touch" !== e.pointerType || trigger();
+    pairs.push([ "pointerenter", enter ], [ "pointerleave", leave ], [ "pointercancel", leave ], [ "blur", leave ], [ "click", e => {
+      inside || trigger(e);
     } ]);
   }
   for (const [key, f] of pairs) button.addEventListener(key, f);

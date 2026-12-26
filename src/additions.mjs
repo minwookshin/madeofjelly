@@ -32,7 +32,8 @@ icon('File',blue,'document text pdf note read source citation context 파일 문
 icon('Image',mint,'picture photo media gallery vision generate landscape 이미지 사진',1520,2,['pop',590,121],
  rect(-10.55,-9.25,21.1,18.5,5.4),dot(3.7,-3.53,2.36,w),path('M-8 3.8L-4.88-.11Q-3.1-2.31-1.37-.14L1.51 3.13L3.04 1.56Q4.36.27 5.77 1.63L8 3.89Q7.69 6.8 4.74 6.8H-4.78Q-7.9 6.8-8 3.8Z',w))
 icon('Globe',sky,'web internet browse search research browser world language 웹 검색',1430,2,['paper',570,139],
- dot(0,0,10.56),path('M0-10.07C-5.95-6.56-5.95 6.56 0 10.07C5.95 6.56 5.95-6.56 0-10.07Z','none').replace('fill="none"','fill="none" stroke="white" stroke-width="2.04" stroke-linejoin="round"'),line('M-10 0H10',1.9,w))
+ dot(0,0,10.56),line('M0-10.07C-11.9-6.56-11.9 6.56 0 10.07',2.04,w).replace('<path','<path opacity="0"'),
+ line('M0-10.07C-5.95-6.56-5.95 6.56 0 10.07',2.04,w),line('M0-10.07C5.95-6.56 5.95 6.56 0 10.07',2.04,w),line('M-10 0H10',1.9,w))
 icon('Code',violet,'developer brackets snippet programming html source embed 코드',1280,-2,['snap',635,96],
  line('M-6.1-4.55L-10.25 0-6.1 4.55',3.27),line('M6.1-4.55L10.25 0 6.1 4.55',3.27),line('M2.04-8.16L-2.04 8.16',3.18))
 icon('Terminal',blue,'shell bash command console cli tool run execute 터미널 명령',1520,-1,['snap',670,83],
@@ -51,4 +52,6 @@ icon('User',violet,'profile person avatar account member human login 사용자 �
  dot(0,-5.69,5.22),path('M-9.56 7.33C-9.56 2.98-4.69 1.19 0 1.19S9.56 2.98 9.56 7.33Q9.56 10.37 5.84 10.37H-5.84Q-9.56 10.37-9.56 7.33Z'),g(line('M-1.88-5.65V-5.12M1.88-5.65V-5.12',1.39,ink),0))
 icon('More',sky,'ellipsis menu dots typing loading processing thinking options 더보기',1260,0,['pop',503,100],
  dot(-7.71,0,3.04),dot(0,0,3.04),dot(7.71,0,3.04))
+import {collection} from './collection.mjs'
+rows.push(...collection({blue,sky,mint,pink,red,gold,violet,w,ink,path,line,rect,dot,g,spark,tick}))
 export default rows

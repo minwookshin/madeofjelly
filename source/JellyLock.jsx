@@ -82,18 +82,54 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
   for (const node of [ root, ...root.querySelectorAll("[fill],[stroke]") ]) for (const key of [ "fill", "stroke" ]) node.getAttribute(key) === box && parts.push([ node, key ]);
   const from = [ 1, 3, 5 ].map(i => parseInt(box.slice(i, i + 2), 16)), to = from.map((c, k) => "#339CFF" === box ? parseInt(colorMap.Lock.slice(1 + 2 * k, 3 + 2 * k), 16) : Math.round(.91 * c));
   let previous = "";
-  function tint(amount) {
-    const color = amount <= 0 ? box : "#" + from.map((c, k) => Math.round(c + (to[k] - c) * amount).toString(16).padStart(2, "0")).join("");
-    if (previous !== color) for (const [node, key] of parts) node.setAttribute(key, color);
-    previous = color;
-  }
-  function paint(t, v) {
-    {
-      const lift = ease(v / .47), turn = ease((v - .29) / .71), extra = Math.max(0, v - 1), contact = Math.sin(Math.PI * clamp(v));
-      set(paths[0], around(-5.16, -2, rot(-32 * turn - 25 * extra)) + move(0, -2.56 * lift)), 
-      set(paths[1], around(0, 4, scale(1 + .065 * contact, 1 - .083 * contact))), set(root, move(1.22 * turn, 1.55 * v) + rot(3.6 * contact - 13 * extra));
+  const restoreFrame = [], pigments = new Map;
+  function clearFrame() {
+    for (let i = restoreFrame.length - 1; i >= 0; i--) {
+      const [n, k, x] = restoreFrame[i];
+      null == x ? n.removeAttribute(k) : n.setAttribute(k, x);
     }
-    beat(t, 0, .193, .46), beat(t, .407, .557, .765);
+    restoreFrame.length = 0;
+  }
+  let frameTime = 1, frameState = 0;
+  function paint(t, v) {
+    clearFrame(), function(t, v) {
+      {
+        const lift = ease(v / .47), turn = ease((v - .29) / .71), extra = Math.max(0, v - 1), contact = Math.sin(Math.PI * clamp(v));
+        set(paths[0], around(-5.16, -2, rot(-32 * turn - 25 * extra)) + move(0, -2.56 * lift)), 
+        set(paths[1], around(0, 4, scale(1 + .065 * contact, 1 - .083 * contact))), set(root, move(1.22 * turn, 1.55 * v) + rot(3.6 * contact - 13 * extra));
+      }
+      beat(t, 0, .193, .46), beat(t, .407, .557, .765);
+    }(t, v), frameTime = t, frameState = v;
+  }
+  function tint(amount) {
+    clearFrame(), function(amount) {
+      const color = amount <= 0 ? box : "#" + from.map((c, k) => Math.round(c + (to[k] - c) * amount).toString(16).padStart(2, "0")).join("");
+      if (previous !== color) for (const [node, key] of parts) node.setAttribute(key, color);
+      previous = color;
+    }(amount);
+    const t = frameTime, v = frameState, B = (a, b, c) => beat(t, a, b, c), a = (B(.015, .33, .8), 
+    B(.16, .49, .87), B(.55, .71, .91), clamp(v)), change = (el, key, value) => {
+      restoreFrame.push([ el, key, el.getAttribute(key) ]), el.setAttribute(key, value);
+    };
+    ((i, c, k) => {
+      if (k <= 0) return;
+      const el = paths[0];
+      let nodes = pigments.get(el);
+      nodes || (nodes = [ el, ...el.querySelectorAll("[fill],[stroke]") ], pigments.set(el, nodes));
+      for (const node of nodes) for (const key of [ "fill", "stroke" ]) {
+        const raw = node.getAttribute(key) || (void 0 === key && node === el ? box : "");
+        if (!/^#[a-f0-9]{6}$/i.test(raw) || "#ffffff" === raw.toLowerCase()) continue;
+        const mid = void 0, src = mid > 1 ? void 0 : raw, dst = mid && mid <= 1 ? void 0 : "#22CA91", f = mid ? mid > 1 ? mid - 1 : mid : clamp(k), value = "#" + [ 1, 3, 5 ].map(j => {
+          const h = parseInt(src.slice(j, j + 2), 16), l = parseInt(dst.slice(j, j + 2), 16);
+          return Math.round(h + (l - h) * f).toString(16).padStart(2, "0");
+        }).join("");
+        change(node, key, value);
+      }
+    })(0, 0, a), ((i, x, y, r = 0, sx = 1, sy = sx, cx = 0, cy = 0) => {
+      if (!x && !y && !r && 1 === sx && 1 === sy) return;
+      const el = i < 0 ? root : paths[i];
+      change(el, "transform", move(x, y) + around(cx, cy, rot(r) + scale(sx, sy)) + (el.getAttribute("transform") || ""));
+    })(-1, -.52 * a, -1.18 * a, 3.5 * a);
   }
   const wrap = document.createElementNS(ns, "g");
   svg.append(wrap), wrap.append(root);
@@ -113,9 +149,9 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
   }
   function step(time) {
     tick = 0;
-    const dt = Math.min(.05, Math.max(1e-4, .001 * (time - clock)));
+    const dt = Math.min(.05, Math.max(1e-4, 1e-9 * Math.round(1e6 * (time - clock))));
     if (clock = time, reduce.matches) return void rest();
-    age += 1e3 * dt * speed, age > 850.001 && (on = !1);
+    age += 1e3 * dt * speed, again && (age = Math.min(age, 850)), age > 850.001 && (on = !1);
     const pushing = down || time < until, target = pushing ? 1 : 0;
     for (let k = 0; k < 8; k++) {
       const h = dt / 8;
@@ -127,7 +163,7 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
     Math.abs(tail - target) + Math.abs(tailV) < .004 && pressure === target && (tail = target, 
     tailV = 0), renderContact(), Math.abs(travel - Number(on)) + Math.abs(latchV) < .003 && (travel = Number(on), 
     latchV = 0), paint(1, travel);
-    const t = again ? 850 * position : age;
+    const t = age;
     tint(ease(t / 255) * (1 - ease((t - 850) / 510))), syncCuts?.(), (velocity || pressure !== target || !down && pushing || position < 1 || age < 1360 || latchV || on || 0 !== travel || age < 1360) && (tick = requestAnimationFrame(step));
   }
   function start() {
@@ -137,23 +173,28 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
     !down || null != e.pointerId && e.pointerId !== heldId || (heldId = null, down = !1, 
     start());
   }
-  function trigger() {
-    on = !0, age = 0, "hover" !== mode && sound?.(), reduce.matches ? rest() : start();
+  function trigger(event) {
+    if (on = !0, age = 0, "hover" !== mode && sound?.(), event?.isTrusted && 0 === event.detail) return cancelAnimationFrame(tick), 
+    tick = 0, void rest();
+    reduce.matches ? rest() : start();
   }
   function reset() {
     cancelAnimationFrame(tick), tick = 0, on = down = !1, heldId = null, rate = 1, until = 0, 
     rest();
   }
-  const pairs = [ [ "pointerdown", function(e) {
+  const pairs = "manual" === mode ? [] : [ [ "pointerdown", function(e) {
     0 === e.button && !1 !== e.isPrimary && null === heldId && (heldId = e.pointerId, 
     down = !0, contactTime = performance.now(), until = contactTime + 68, reduce.matches || start());
   } ], ...[ "pointercancel", "pointerleave", "pointerup", "blur", "lostpointercapture" ].map(event => [ event, release ]) ];
   if ("click" === mode && pairs.push([ "click", trigger ]), "hover" === mode) {
-    const hover = () => {
-      trigger();
+    let inside = !1;
+    const enter = e => {
+      "touch" === e.pointerType || inside || e.buttons || (inside = !0, trigger());
+    }, leave = () => {
+      inside = !1;
     };
-    pairs.push([ "pointerenter", hover ], [ "focus", hover ], [ "pointerleave", () => {} ], [ "blur", () => {} ], [ "click", e => {
-      0 !== e.detail && "touch" !== e.pointerType || trigger();
+    pairs.push([ "pointerenter", enter ], [ "pointerleave", leave ], [ "pointercancel", leave ], [ "blur", leave ], [ "click", e => {
+      inside || trigger(e);
     } ]);
   }
   for (const [key, f] of pairs) button.addEventListener(key, f);

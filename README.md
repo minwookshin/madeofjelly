@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  50 animated icons for React, with a little bounce.<br>
+  100 animated icons for React, with a little bounce.<br>
   <a href="https://madeofjelly.com">Try the icons</a> · <a href="https://www.npmjs.com/package/madeofjelly">npm</a> · <a href="./svg">SVG</a> · <a href="./LICENSE">MIT</a>
 </p>
 

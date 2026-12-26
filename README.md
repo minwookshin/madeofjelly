@@ -1,53 +1,33 @@
-# Jelly
+<p align="center">
+  <a href="https://madeofjelly.com">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./media/jelly-dark.png">
+      <source media="(prefers-reduced-motion: reduce)" srcset="./media/jelly.png">
+      <source media="(prefers-color-scheme: dark)" srcset="./media/jelly-dark.gif">
+      <img src="./media/jelly.gif" width="660" alt="Jelly — Home, Bell, Agent, Like, Mail and Timer in motion">
+    </picture>
+  </a>
+</p>
 
-[Website](https://madeofjelly.com) · [npm](https://www.npmjs.com/package/madeofjelly) · [License](LICENSE)
+<p align="center">
+  50 animated icons for React, with a little bounce.<br>
+  <a href="https://madeofjelly.com">Try the icons</a> · <a href="https://www.npmjs.com/package/madeofjelly">npm</a> · <a href="./svg">SVG</a> · <a href="./LICENSE">MIT</a>
+</p>
 
-![A selection of Jelly icons](preview.png)
-
-50 animated icons for React. [Try them](https://madeofjelly.com).
-
-Install with `npm install madeofjelly` in a React 18.2 or 19 app.
+```sh
+npm install madeofjelly
+```
 
 ```jsx
-import { JellyAgent } from "madeofjelly";
+import { JellyMail } from "madeofjelly";
 
-export function Assistant({ onOpen }) {
-  return <button onClick={onOpen}><JellyAgent size={28} /> Assistant</button>
+export function Inbox({ onOpen }) {
+  return (
+    <button type="button" onClick={onOpen}>
+      <JellyMail size={24} /> Inbox
+    </button>
+  );
 }
 ```
 
-Named exports support tree shaking. Use one decorative icon per accessible button.
-Size defaults to 24px. Set color to #RRGGBB, speed to 0.5–2, trigger to click, hover or manual.
-For manual playback use a JellyHandle ref and call ref.current?.play() or reset().
-Sound is off unless you choose soft or crisp for click/manual. Cutout removes white details where available.
-Toggle icons control aria-pressed. Keep a separate app state if needed.
-
-## CLI
-
-On Node 22+, run `npx madeofjelly list` or `npx madeofjelly add agent send --dir components/jelly`.
-These standalone JSX files need only React. Existing files are never replaced.
-The local stdio server is available with `npx -y madeofjelly@0.1.1 mcp` (search_icons and get_icon).
-The server itself does not require network access.
-
-## License
-
-Jelly icons, animations and code are available under the [MIT License](https://madeofjelly.com/LICENSE.txt). Personal and commercial use are welcome. Keep the copyright and permission notice in copies or substantial portions, including when redistributing an icon on its own. You can include the notice in your project's third-party notices. No visible branding is required.
-
-See LICENSE and THIRD-PARTY.txt in the package for the terms covering Jelly and bundled dependencies.
-
-## Files
-
-- [source](source) contains the individual, editable React components used by the CLI.
-- [svg](svg) contains standalone artwork.
-- [icons](icons) and effects.js contain compiled React modules.
-- cli.mjs and jelly-mcp.cjs provide the CLI and bundled local server.
-
-Run `npm test` on Node 22+ to check the exported files and license notices.
-
-## Icons
-
-JellyReply, JellyRepost, JellyLike, JellyViews, JellyBookmark, JellyShare, JellyBell, JellyCamera, JellyMail, JellyLock, JellyMusic, JellyTimer, JellyCloud, JellySun, JellyMoon, JellyHome, JellySearch, JellySettings, JellyFolder, JellyDownload, JellyTrash, JellyCalendar, JellyLocation, JellyStar, JellyCart, JellyWallet, JellyGift, JellyPlay, JellyVolume, JellyMic, JellyAgent, JellySparkles, JellyAttach, JellySend, JellyStop, JellyRetry, JellyCopy, JellyEdit, JellyFile, JellyImage, JellyGlobe, JellyCode, JellyTerminal, JellyTools, JellyBranch, JellyCheck, JellyUndo, JellyPlus, JellyUser, JellyMore
-
-## MCP source
-
-The [server](src/mcp.js) uses a local [catalog](src/data.json) of SVG artwork and motion engines. Run `npm install` then `npm run build:mcp` to bundle it. Keep THIRD-PARTY.txt up to date if you change dependencies.
+Want just one icon? Run `npx madeofjelly add mail` to copy [JellyMail.jsx](./source/JellyMail.jsx) into your project.

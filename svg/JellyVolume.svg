@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" data-color="#FF602D" viewBox="-12 -12 24 24" style="overflow:visible"><g xmlns="http://www.w3.org/2000/svg"><path fill="#FF602D" d="M-10.55-2.02Q-10.55-4.51-8.15-4.51H-6.58L-2.07-8.58Q1.12-11.11 1.12-6.75V6.75Q1.12 11.11-2.07 8.58L-6.58 4.51H-8.15Q-10.55 4.51-10.55 2.02Z"/><path d="M4.51-2.86Q6.82 0 4.51 2.86" fill="none" stroke="#FF602D" stroke-width="2.74" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.06-6Q12.72 0 8.06 6" fill="none" stroke="#FF602D" stroke-width="2.74" stroke-linecap="round" stroke-linejoin="round"/><g opacity="0"><path d="M5-2.41 9.82 2.41M9.82-2.41 5 2.41" fill="none" stroke="#FF602D" stroke-width="2.57" stroke-linecap="round" stroke-linejoin="round"/></g></g><metadata>MIT License
+
+Copyright (c) 2026 Minwook Shin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</metadata></svg>

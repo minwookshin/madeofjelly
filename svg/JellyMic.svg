@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" data-color="#48B5FF" viewBox="-12 -12 24 24" style="overflow:visible"><g xmlns="http://www.w3.org/2000/svg"><g><path d="M-8-1.15Q-8 6.85 0 6.85" fill="none" stroke="#48B5FF" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M8-1.15Q8 6.85 0 6.85" fill="none" stroke="#48B5FF" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 7V10" fill="none" stroke="#48B5FF" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/></g><g><rect x="-5.13" y="-10.63" width="10.26" height="14.35" rx="5.13" fill="#48B5FF"/><path d="M-5.15-5.57H-2.38M-5.15-2.48H-2.38" fill="none" stroke="white" stroke-width="1.38" stroke-linecap="round" stroke-linejoin="round"/></g><g opacity="0"><path d="M-4-1V1M0-4V4M4-1V1" fill="none" stroke="#FF4769" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/></g></g><metadata>MIT License
+
+Copyright (c) 2026 Minwook Shin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</metadata></svg>

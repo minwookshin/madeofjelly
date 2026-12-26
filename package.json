@@ -1,0 +1,42 @@
+{
+  "name": "madeofjelly",
+  "version": "0.1.1",
+  "description": "Jelly animated React icons, source CLI and local MCP server",
+  "homepage": "https://madeofjelly.com",
+  "author": "Minwook Shin",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "madeofjelly": "./cli.mjs"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "license": "MIT",
+  "private": true,
+  "repository": "github:minwookshin/madeofjelly",
+  "scripts": {
+    "test": "node check.mjs",
+    "build:mcp": "node build-mcp.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7",
+    "esbuild": "0.28.2"
+  }
+}

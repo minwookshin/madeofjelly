@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  100 animated icons for React, with a little bounce.<br>
-  <a href="https://madeofjelly.com">Try the icons</a> · <a href="https://www.npmjs.com/package/madeofjelly">npm</a> · <a href="./svg">SVG</a> · <a href="./LICENSE">MIT</a>
+  100 animated icons and 50 UI components for React, with a little bounce.<br>
+  <a href="https://madeofjelly.com">Icons</a> · <a href="https://madeofjelly.com/components">Components</a> · <a href="https://www.npmjs.com/package/madeofjelly">npm</a> · <a href="./svg">SVG</a> · <a href="./LICENSE">MIT</a>
 </p>
 
 ```sh
@@ -31,3 +31,13 @@ export function Inbox({ onOpen }) {
 ```
 
 Want just one icon? Run `npx madeofjelly add mail` to copy [JellyMail.jsx](./source/JellyMail.jsx) into your project.
+
+```jsx
+import { CopyButton } from "madeofjelly/ui";
+
+export function ShareLink() {
+  return <CopyButton text="https://madeofjelly.com" />;
+}
+```
+
+Run `npx madeofjelly add ui CopyButton` for [editable TSX](./source/ui) or `npx madeofjelly list ui` for all 50 components.

@@ -1,0 +1,194 @@
+/*
+MIT License
+
+Copyright (c) 2026 Minwook Shin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+"use client";
+import { jsx, jsxs } from "react/jsx-runtime";
+import * as React from "react";
+import {
+  JellyFile,
+  JellyImage,
+  JellyCode,
+  JellyPlus,
+  JellyAttach
+} from "madeofjelly";
+function Attachments({
+  initial = [],
+  onChange
+}) {
+  const [files, set] = React.useState(initial), [open, expand] = React.useState(false);
+  const input = React.useRef(null), root = React.useRef(null), trigger = React.useRef(null);
+  const icon = (file) => file.type.startsWith("image/") ? JellyImage : /\.(js|tsx|css|json)$/i.test(file.name) ? JellyCode : JellyFile;
+  function apply(next) {
+    set(next);
+    onChange(next);
+    if (!next.length) {
+      expand(false);
+      trigger.current?.focus();
+    }
+  }
+  React.useEffect(() => {
+    const outside = (e) => {
+      if (!root.current?.contains(e.target)) expand(false);
+    };
+    if (open) {
+      document.addEventListener("pointerdown", outside);
+      document.addEventListener("focusin", outside);
+    }
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [open]);
+  return /* @__PURE__ */ jsxs("div", { className: "juAttachments", children: [
+    /* @__PURE__ */ jsx("style", { dangerouslySetInnerHTML: { __html: `
+.juAttachments{--milk:var(--jelly-fill,#fff);--pulp:var(--jelly-ink,#1b1b20);--softFill:#91919e16;--give:cubic-bezier(.2,1.48,.33,1);font:inherit;font-size:14px;line-height:1.32;font-weight:560;letter-spacing:-.025em;color:var(--pulp);position:relative;max-width:100%;min-width:0}
+.juAttachments,.juAttachments *{box-sizing:border-box}
+.juAttachments button,.juAttachments input{font:inherit;letter-spacing:inherit;color:inherit;background:transparent;border:none;margin:0;min-width:0;padding:0}
+.juAttachments button,.juAttachments .jxRow{display:flex;align-items:center;gap:8px}
+.juAttachments button{justify-content:center;cursor:pointer;min-height:34px;padding:0 11px;border-radius:99px;transition:scale .4s var(--give),background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+.juAttachments button:active:not(:disabled){scale:.93 .86;transition-duration:.1s;transform:none}
+.juAttachments button:disabled{cursor:default;opacity:.56}
+.juAttachments button:focus-visible{outline:2px dashed currentColor;outline-offset:3px}
+.juAttachments .jxFace{border-radius:23px;background:var(--milk);box-shadow:0 2px 5px #16162a08,0 1px 2px #16162a09,inset 0 0 0 1px #22222b08}
+.juAttachments .jxSoft{background:var(--softFill)}
+.juAttachments .jxDark{background:var(--pulp);color:var(--milk)}
+.juAttachments .jxSoft:hover{background:#9393a125}
+.juAttachments .jxIcon{padding:0;width:34px;flex:none}
+.juAttachments .jxIn{animation:AttachmentsIn .51s both}
+.juAttachments .jxEnd{margin-left:auto}
+.juAttachments .jxCut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.juAttachments small{font-size:12px;opacity:.66;font-weight:500}
+@keyframes AttachmentsIn{0%{opacity:0;filter:blur(4px);transform:translateY(3px) scale(1.045,.70)}36%{opacity:1;filter:none;transform:translateY(-1px) scale(.985,1.085)}65%{transform:scale(1.012,.975)}88%{transform:scale(.999,1.007)}100%{transform:none}}
+
+.juAttachments .jxFace{padding:5px}
+.juAttachments .deck{display:flex;align-items:center;padding:0 5px 0 6px}
+.juAttachments .deck>span{margin-left:-7px;display:flex;transition:transform .4s var(--give);transform:rotate(var(--tilt))}
+.juAttachments button:hover .deck>span{transform:translate(var(--fan),-3px) rotate(var(--tilt))}
+.juAttachments .jxFace{width:188px;max-width:100%;transition:width .43s var(--give)}
+.juAttachments .jxFace:has([aria-expanded=true]){width:242px}
+.juAttachments .jxList{max-height:0;overflow:hidden;visibility:hidden;opacity:0;padding:0 6px;max-width:100%;font-size:13px;transition:opacity .16s,max-height .32s cubic-bezier(.22,.8,.27,1),visibility .32s}
+.juAttachments .jxList[data-open=true]{visibility:visible;overflow:auto;max-height:102px;opacity:1;transition:opacity .23s .06s,max-height .36s cubic-bezier(.22,.8,.27,1)}
+.juAttachments .jxList[data-open=true] .jxRow{animation:AttachmentsIn .38s backwards}
+.juAttachments .jxList .jxRow:nth-child(2){animation-delay:45ms}
+.juAttachments .jxList .jxRow:nth-child(3){animation-delay:90ms}
+.juAttachments .jxList .jxRow{min-height:34px}
+.juAttachments .jxList .jxIcon{font-size:17px}.juAttachments .jxList .jxIcon:hover{background:#ff476919;color:#ff4769}.juAttachments .jxRow>button:first-child{white-space:nowrap}
+.juAttachments .jxRow>button:first-child{flex:1;justify-content:flex-start}
+
+@media(prefers-reduced-motion:reduce){.juAttachments,.juAttachments *,.juAttachments *::before,.juAttachments *::after{animation:none!important;transition:none!important}}
+` } }),
+    /* @__PURE__ */ jsxs(
+      "div",
+      {
+        className: "jxFace",
+        ref: root,
+        onKeyDown: (e) => {
+          if (e.key === "Escape") {
+            expand(false);
+            trigger.current?.focus();
+          }
+        },
+        children: [
+          /* @__PURE__ */ jsx(
+            "input",
+            {
+              type: "file",
+              hidden: true,
+              multiple: true,
+              ref: input,
+              onChange: (e) => {
+                const next = Array.from(e.target.files || []);
+                if (next.length) {
+                  apply([...files, ...next]);
+                  expand(true);
+                }
+                e.target.value = "";
+              }
+            }
+          ),
+          /* @__PURE__ */ jsxs("div", { className: "jxRow", children: [
+            /* @__PURE__ */ jsxs(
+              "button",
+              {
+                ref: trigger,
+                type: "button",
+                "aria-expanded": open,
+                onClick: () => files.length ? expand(!open) : input.current?.click(),
+                children: [
+                  !files.length && /* @__PURE__ */ jsx("span", { className: "jxIn", style: { display: "flex" }, children: /* @__PURE__ */ jsx(JellyAttach, { size: 21 }) }),
+                  files.length > 0 && /* @__PURE__ */ jsx("span", { className: "deck", children: files.slice(0, 3).map((f, i) => {
+                    const Icon = icon(f);
+                    return /* @__PURE__ */ jsx(
+                      "span",
+                      {
+                        style: {
+                          "--tilt": (i - 1) * 13 + "deg",
+                          "--fan": (i - 1) * 5 + "px"
+                        },
+                        children: /* @__PURE__ */ jsx(Icon, { trigger: "manual", size: 22 })
+                      },
+                      i
+                    );
+                  }) }),
+                  files.length ? files.length + (files.length === 1 ? " file" : " files") : "Attach files"
+                ]
+              }
+            ),
+            /* @__PURE__ */ jsx(
+              "button",
+              {
+                type: "button",
+                className: "jxIcon jxSoft",
+                "aria-label": "Add files",
+                onClick: () => input.current?.click(),
+                children: /* @__PURE__ */ jsx(JellyPlus, { size: 18 })
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsx("div", { className: "jxList", "data-open": open, "aria-hidden": !open, children: files.map((f, i) => {
+            const Icon = icon(f);
+            return /* @__PURE__ */ jsxs("div", { className: "jxRow", children: [
+              /* @__PURE__ */ jsx(Icon, { size: 17 }),
+              /* @__PURE__ */ jsx("span", { className: "jxCut", title: f.name, children: f.name }),
+              /* @__PURE__ */ jsx(
+                "button",
+                {
+                  tabIndex: open ? 0 : -1,
+                  className: "jxIcon jxEnd",
+                  "aria-label": "Remove " + f.name,
+                  type: "button",
+                  onClick: () => apply(files.filter((_, k) => k !== i)),
+                  children: "\xD7"
+                }
+              )
+            ] }, i + f.name);
+          }) })
+        ]
+      }
+    )
+  ] });
+}
+export {
+  Attachments
+};

@@ -27,7 +27,7 @@ import { useMemo, forwardRef, useEffect, useImperativeHandle, useRef } from "rea
 
 // Render inside your own button. The button keeps its label and existing handlers.
 // For manual playback, call ref.current.play() after the action succeeds.
-const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#FFC544\" viewBox=\"-12 -12 24 24\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\">\n<path fill=\"#FFC544\" d=\"M-8.84 5.36V-3.41C-8.84-8.83-6.87-10.27 0-10.27S8.84-8.83 8.84-3.41V5.36C8.84 9.85 7.08 10.99 3.94 8.91L1.62 7.28Q0 6.11-1.62 7.28L-3.94 8.91C-7.08 10.99-8.84 9.85-8.84 5.36Z\"/>\n<path fill=\"white\" d=\"M -1.7372 -5.0118C -0.4646 -7.3802 0.4646 -7.3802 1.7372 -5.0118Q 1.9796 -4.5371 2.5199 -4.4412C 5.1636 -3.9663 5.4507 -3.0825 3.5914 -1.1403Q 3.2149 -0.7631 3.2906 -0.2195C 3.6559 2.4414 2.9041 2.9876 0.4824 1.8195Q 0.0073 1.5779 -0.4863 1.8179C -2.9041 2.9876 -3.6559 2.4414 -3.2933 -0.2227Q -3.2104 -0.7492 -3.5911 -1.1445C -5.4507 -3.0825 -5.1636 -3.9663 -2.5178 -4.4447Q -1.9914 -4.5285 -1.7332 -5.0128Z\" opacity=\".52\"/></g></svg>";
+const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#FFC544\" viewBox=\"-12 -12 24 24\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\">\n<path fill=\"#FFC544\" d=\"M-8.84 5.36V-3.41C-8.84-8.83-6.87-10.27 0-10.27S8.84-8.83 8.84-3.41V5.36C8.84 9.85 7.08 10.99 3.94 8.91L1.62 7.28Q0 6.11-1.62 7.28L-3.94 8.91C-7.08 10.99-8.84 9.85-8.84 5.36Z\"/>\n<path fill=\"white\" d=\"M-1.603-2.881C-0.959-5.851 0.564-6.133 1.65-3.252C1.885-2.627 2.2-2.364 2.89-2.355C6.063-2.308 6.082-0.747 3.868 0.954Q3.299 1.387 3.586 2.284C4.489 5.283 2.98 5.729 0.743 4.221Q0.08 3.774-0.86 4.305C-3.506 5.786-4.399 4.672-3.539 1.946Q-3.365 1.344-4.07 0.771C-6.411-1.147-5.372-2.524-2.613-2.279Q-1.758-2.209-1.603-2.881Z\" opacity=\".52\"/></g></svg>";
 export const JellyBookmark = forwardRef(function JellyBookmark(
   { color = "#FFC544", size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
 ) {
@@ -124,7 +124,7 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
         const fly = beat(t, .058, .349, .684), hit = beat(t, .605, .707, .85);
         set(root, move(0, -.73 * lift + 1.21 * hit) + rot(6 * lift - 3 * hit) + scale(1 + .066 * hit, 1 + .072 * lift - .106 * hit));
         const starTransform = move(-2.2 * Math.sin(2 * t * Math.PI) * fly, -1.8 - 12.35 * fly + .37 * hit) + rot(72 * ease((t - .093) / .589)) + scale(1 + .24 * fly + .073 * v) + move(0, 1.8);
-        set(star, starTransform), set(paths[2], starTransform), opacity(star, .52 + .48 * v);
+        set(star, starTransform), set(paths[2], starTransform), opacity(star, .8 + .2 * v);
         const flash = beat(t, .689, .782, .977);
         set(shine, move(4.4, -5.7) + rot(75 * t) + scale(.59 * flash)), opacity(shine, flash);
       }

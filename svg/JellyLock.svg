@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" data-color="#339CFF" viewBox="-12 -12 24 24" style="overflow:visible"><g xmlns="http://www.w3.org/2000/svg" fill="#339CFF">
 <path d="M-5.16-.43V-3.97C-5.16-10.98 5.16-10.98 5.16-3.97V-.43" fill="none" stroke="#339CFF" stroke-linecap="round" stroke-width="3.28"/>
-<g><path d="M0-3.56C7.57-3.56 9.23-2.45 9.23 3.42S7.57 10.4 0 10.4S-9.23 9.29-9.23 3.42S-7.57-3.56 0-3.56Z"/>
+<g><path d="M-9.2 3.63C-9.2-2.45-7.54-3.45.05-3.45C7.16-3.45 9.25-2.6 9.25 3.53C9.25 9.4 6.81 10.91 3.1 10.13Q0 9.41-2.87 10.18C-7.12 11.1-9.2 9.24-9.2 3.63Z"/>
 <path d="M-1.19 4.22C-1.19 3.87-2.44 3.52-2.44 2.09A2.44 2.44 0 0 1 2.44 2.09C2.44 3.52 1.19 3.87 1.19 4.22V5.93A1.19 1.19 0 0 1-1.19 5.93Z" fill="white"/></g></g><metadata>MIT License
 
 Copyright (c) 2026 Minwook Shin

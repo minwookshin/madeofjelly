@@ -27,7 +27,7 @@ import { useMemo, forwardRef, useEffect, useImperativeHandle, useRef } from "rea
 
 // Render inside your own button. The button keeps its label and existing handlers.
 // For manual playback, call ref.current.play() after the action succeeds.
-const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#48B5FF\" viewBox=\"-12 -12 24 24\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\" fill=\"#48B5FF\">\n<path d=\"M-5.52 7.28C-12.79 7.28-13.38-2.6-6.47-3.69C-4.42-10.52 5.15-9.47 6.28-3.45C13.21-2.99 13.11 7.28 5.37 7.28Z\"/>\n<g fill=\"#092443\"><rect x=\"-4.2\" y=\"-.95\" width=\"2.35\" height=\"3.5\" rx=\"1.17\"/><rect x=\"1.85\" y=\"-.95\" width=\"2.35\" height=\"3.5\" rx=\"1.17\"/></g></g></svg>";
+const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#48B5FF\" viewBox=\"-12 -12 24 24\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\" fill=\"#48B5FF\">\n<path d=\"M-10.94 2.29C-10.94-.73-9.02-3.04-6.54-3.11C-5.58-9.76 4.02-10.08 5.8-3.94C11.95-4.21 13.22 6.84 6.79 7.38C4.19 7.59 4.41 6.25 2.31 7.53C.61 8.62-1.5 8.72-3.12 7.48C-4.89 6.18-5.09 7.59-7.31 7.16C-9.53 6.74-10.94 5.04-10.94 2.29Z\"/>\n<g fill=\"#092443\"><path d=\"M-4 1.18q1-1.85 2 0\" fill=\"none\" stroke=\"#241535\" stroke-width=\"1.54\" stroke-linecap=\"round\"/><rect x=\"1.85\" y=\"-.95\" width=\"2.35\" height=\"3.5\" rx=\"1.17\"/></g></g></svg>";
 export const JellyCloud = forwardRef(function JellyCloud(
   { color = "#48B5FF", size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
 ) {

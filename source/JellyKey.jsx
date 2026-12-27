@@ -27,7 +27,7 @@ import { useMemo, forwardRef, useEffect, useImperativeHandle, useRef } from "rea
 
 // Render inside your own button. The button keeps its label and existing handlers.
 // For manual playback, call ref.current.play() after the action succeeds.
-const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#FFC544\" viewBox=\"-12 -12 24 24\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><circle cx=\"3.8\" cy=\"-3.8\" r=\"6.85\" fill=\"#FFC544\"/><circle cx=\"5.35\" cy=\"-5.32\" r=\"2.25\" fill=\"white\"/></g><path d=\"M1-1L-8.5 8.5M-8.5 8.5H-5.4M-5 5H-2.5\" stroke=\"#FFC544\" stroke-width=\"3.87\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g></svg>";
+const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#FFC544\" viewBox=\"-12 -12 24 24\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><g transform=\"rotate(-45 3.8 -3.8)\"><rect x=\"-2.97\" y=\"-10.67\" width=\"13.54\" height=\"13.74\" rx=\"4.92\" fill=\"#FFC544\"/><rect x=\"4\" y=\"-7.1\" width=\"2.86\" height=\"6.6\" rx=\"1.43\" fill=\"white\"/></g></g><path d=\"M.23-.23L-8.48 8.48L-6.78 10.18M-4.84 4.84l1.85 1.85\" stroke=\"#FFC544\" stroke-width=\"3.87\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g></svg>";
 export const JellyKey = forwardRef(function JellyKey(
   { color = "#FFC544", size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
 ) {

@@ -4,7 +4,7 @@ import {z} from 'zod'
 import {format} from './formats.js'
 import data from './data.json'
 const {catalog,engines}=data
-const server=new McpServer({name:'jelly',version:'0.2.0'})
+const server=new McpServer({name:'jelly',version:'0.2.1'})
 const text=(text)=>({content:[{type:'text',text}]})
 const annotations={readOnlyHint:true,destructiveHint:false,openWorldHint:false}
 server.registerTool('search_icons',{description:'Find local Jelly animated icons by name or English keywords. Empty query lists all 100.',inputSchema:{query:z.string().max(160).default('')},annotations},({query})=>{

@@ -27,9 +27,9 @@ import { useMemo, forwardRef, useEffect, useImperativeHandle, useRef } from "rea
 
 // Render inside your own button. The button keeps its label and existing handlers.
 // For manual playback, call ref.current.play() after the action succeeds.
-const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#977AFF\" viewBox=\"-12 -12 24 24\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\" fill=\"#977AFF\">\n<path d=\"M-1.82-10.05C-11.02-8.67-13.45 4.49-4.65 9.07C1.1 12.05 8.06 9.1 10.04 3.72C10.68 1.97 9.48.77 7.72 1.38C1.42 3.58-4.19-2.17-1.03-7.75C-.13-9.3-.65-10.23-1.82-10.05Z\"/>\n<path d=\"M-6.9.2V1.6M-3.3 3.65V5.05\" stroke=\"#251852\" stroke-linecap=\"round\" stroke-width=\"1.72\"/>\n<path d=\"M4.56-10.02Q5-11.17 5.44-10.02Q6.1-7.45 8.7-6.77Q9.91-6.35 8.7-5.93Q6.1-5.25 5.44-2.68Q5-1.53 4.56-2.68Q3.9-5.25 1.3-5.93Q.09-6.35 1.3-6.77Q3.9-7.45 4.56-10.02Z\" fill=\"#FFC544\"/></g></svg>";
+const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#895DF4\" viewBox=\"-12 -12 24 24\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\" fill=\"#895DF4\">\n<path d=\"M-1.82-10.05C-11.02-8.67-13.45 4.49-4.65 9.07C1.1 12.05 8.06 9.1 10.04 3.72C10.68 1.97 9.48.77 7.72 1.38C1.42 3.58-4.19-2.17-1.03-7.75C-.13-9.3-.65-10.23-1.82-10.05Z\"/>\n<path d=\"M-7.64.34q1.79-.62 1.42 1.34M-3.66 3.44l-.44 1.59\" stroke=\"#251852\" stroke-linecap=\"round\" stroke-width=\"1.72\" fill=\"none\"/>\n<g><g transform=\"translate(5 -6.35) rotate(13) scale(.48)\"><path fill=\"#FFAD29\" d=\"M-2.3-5.4C-1.54-11.03 1.43-11.03 2.31-5.4Q2.72-2.69 5.65-2.25C11.11-1.39 11.11 1.38 5.65 2.25Q2.72 2.69 2.31 5.4C1.43 11.03-1.54 11.03-2.3 5.4Q-2.74 2.66-5.63 2.25C-11.1 1.38-11.1-1.39-5.63-2.25Q-2.74-2.66-2.3-5.4Z\"/></g></g></g></svg>";
 export const JellyMoon = forwardRef(function JellyMoon(
-  { color = "#977AFF", size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
+  { color = "#895DF4", size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
 ) {
   const slot = useRef(null);
   const motion = useRef(null);
@@ -49,7 +49,7 @@ export const JellyMoon = forwardRef(function JellyMoon(
     if (/^#[0-9a-f]{6}$/i.test(color)) {
       for (const part of svg.querySelectorAll("[fill],[stroke]")) {
         for (const key of ["fill", "stroke"]) {
-          if (part.getAttribute(key) === "#977AFF") part.setAttribute(key, color);
+          if (part.getAttribute(key) === "#895DF4") part.setAttribute(key, color);
         }
       }
       svg.setAttribute("data-color", color);
@@ -67,7 +67,7 @@ export const JellyMoon = forwardRef(function JellyMoon(
   }, [color, size, speed, trigger, cutout, sound]);
   const initial = useMemo(() => {
    let html = artwork.replace(/(width|height)="64"/g,(_,key)=>key+'="'+(Number(size)||24)+'"');
-   if(typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) html=html.replaceAll("#977AFF",color);
+   if(typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) html=html.replaceAll("#895DF4",color);
    return {__html:html};
   }, [size, color]);
   return <span {...props} children={undefined} dangerouslySetInnerHTML={initial} ref={slot} aria-hidden="true" style={{display:"inline-flex", flex:"none", width:size, height:size, ...props.style}} />;
@@ -94,7 +94,7 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
     Moon: "#775BF4"
   }, parts = [];
   for (const node of [ root, ...root.querySelectorAll("[fill],[stroke]") ]) for (const key of [ "fill", "stroke" ]) node.getAttribute(key) === box && parts.push([ node, key ]);
-  const from = [ 1, 3, 5 ].map(i => parseInt(box.slice(i, i + 2), 16)), to = from.map((c, k) => "#977AFF" === box ? parseInt(colorMap.Moon.slice(1 + 2 * k, 3 + 2 * k), 16) : Math.round(.91 * c));
+  const from = [ 1, 3, 5 ].map(i => parseInt(box.slice(i, i + 2), 16)), to = from.map((c, k) => "#895DF4" === box ? parseInt(colorMap.Moon.slice(1 + 2 * k, 3 + 2 * k), 16) : Math.round(.91 * c));
   let previous = "";
   const restoreFrame = [], pigments = new Map;
   function clearFrame() {

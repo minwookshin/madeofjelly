@@ -27,9 +27,9 @@ import { useMemo, forwardRef, useEffect, useImperativeHandle, useRef } from "rea
 
 // Render inside your own button. The button keeps its label and existing handlers.
 // For manual playback, call ref.current.play() after the action succeeds.
-const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#FF602D\" viewBox=\"-12 -12 24 24\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\" transform=\"rotate(-8)\">\n<path fill=\"#FF602D\" d=\"M0-5.74C-4.15-11.86-10.84-8.42-10.84-2.8C-10.84 2.27-6.47 6.42-2.51 8.78Q0 10.27 2.51 8.78C6.47 6.42 10.84 2.27 10.84-2.8C10.84-8.42 4.15-11.86 0-5.74Z\"/>\n<circle fill=\"white\" cx=\"5.6\" cy=\"-4.75\" r=\"1.42\" opacity=\".38\"/><circle fill=\"white\" cx=\"7.05\" cy=\"-2.1\" r=\".69\" opacity=\".38\"/></g></svg>";
+const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#FA3975\" viewBox=\"-12 -12 24 24\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><path fill=\"#FA3975\" d=\"M-1.55-5.12C1.75-12.2 11.24-10.75 11.08-2.89C10.98 2.73 5.78 10.44 1.37 10.25C-2.65 10.08-10.98 4.25-11.01-2.06C-11.04-7.56-5.11-9.07-1.55-5.12Z\"/><path fill=\"#601142\" opacity=\".22\" d=\"M-10.94-1.06C-9.51 3.61-2.42 6.7 1.33 6.6C5.24 6.5 9.42 2.63 11.02-2C10.52 3.45 5.56 10.44 1.37 10.25C-2.42 10.09-10.14 4.86-10.94-1.06Z\"/><g/></g></svg>";
 export const JellyLike = forwardRef(function JellyLike(
-  { color = "#FF602D", size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
+  { color = "#FA3975", size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
 ) {
   const slot = useRef(null);
   const motion = useRef(null);
@@ -49,7 +49,7 @@ export const JellyLike = forwardRef(function JellyLike(
     if (/^#[0-9a-f]{6}$/i.test(color)) {
       for (const part of svg.querySelectorAll("[fill],[stroke]")) {
         for (const key of ["fill", "stroke"]) {
-          if (part.getAttribute(key) === "#FF602D") part.setAttribute(key, color);
+          if (part.getAttribute(key) === "#FA3975") part.setAttribute(key, color);
         }
       }
       svg.setAttribute("data-color", color);
@@ -67,7 +67,7 @@ export const JellyLike = forwardRef(function JellyLike(
   }, [color, size, speed, trigger, cutout, sound]);
   const initial = useMemo(() => {
    let html = artwork.replace(/(width|height)="64"/g,(_,key)=>key+'="'+(Number(size)||24)+'"');
-   if(typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) html=html.replaceAll("#FF602D",color);
+   if(typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) html=html.replaceAll("#FA3975",color);
    return {__html:html};
   }, [size, color]);
   return <span {...props} children={undefined} dangerouslySetInnerHTML={initial} ref={slot} aria-hidden="true" style={{display:"inline-flex", flex:"none", width:size, height:size, ...props.style}} />;
@@ -95,13 +95,13 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
   }, joy);
   for (let i = 0; i < 6; i++) dust.push(add("path", {
     fill: i % 2 ? box : "#FFAC24",
-    d: i % 3 ? "M0-2.5Q.26-.28 2.5 0Q.3.26 0 2.5Q-.26.3-2.5 0Q-.3-.3 0-2.5" : "M0 1.8C-4.2-.6-1.7-3.2 0-1.4C1.7-3.2 4.2-.6 0 1.8"
+    d: i % 3 ? "M-1.15-.95a1.15 1.15 0 0 1 2.3 0v1.9a1.15 1.15 0 0 1-2.3 0Z" : "M0 1.8C-4.2-.6-1.7-3.2 0-1.4C1.7-3.2 4.2-.6 0 1.8"
   }));
-  const beat = (t, a, b, c) => ((t, p = .4) => t < p ? ease(t / p) : 1 - ease((t - p) / (1 - p)))((t - a) / (c - a), (b - a) / (c - a)), colorMap = {
-    Like: "#FF375B"
+  const around = (x, y, tr) => move(x, y) + tr + move(-x, -y), beat = (t, a, b, c) => ((t, p = .4) => t < p ? ease(t / p) : 1 - ease((t - p) / (1 - p)))((t - a) / (c - a), (b - a) / (c - a)), colorMap = {
+    Like: "#E61D62"
   }, parts = [];
   for (const node of [ root, ...root.querySelectorAll("[fill],[stroke]") ]) for (const key of [ "fill", "stroke" ]) node.getAttribute(key) === box && parts.push([ node, key ]);
-  const from = [ 1, 3, 5 ].map(i => parseInt(box.slice(i, i + 2), 16)), to = from.map((c, k) => "#FF602D" === box ? parseInt(colorMap.Like.slice(1 + 2 * k, 3 + 2 * k), 16) : Math.round(.91 * c));
+  const from = [ 1, 3, 5 ].map(i => parseInt(box.slice(i, i + 2), 16)), to = from.map((c, k) => "#FA3975" === box ? parseInt(colorMap.Like.slice(1 + 2 * k, 3 + 2 * k), 16) : Math.round(.91 * c));
   let previous = "";
   const restoreFrame = [], pigments = new Map;
   function clearFrame() {
@@ -118,8 +118,9 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
       beat(t, .407, .557, .765);
       {
         const second = beat(t, .414, .547, .812), expression = ease((t - .136) / .198);
-        set(root, move(0, -.81 * lift) + rot(-8 * (1 - v) - 6 * lift + 2 * second) + scale(1 + .109 * lift + .041 * second, 1 + .139 * lift + .03 * second)), 
-        opacity(paths[1], .38 * (1 - v)), opacity(paths[2], .38 * (1 - v)), set(joy, move(0, .68 * (1 - expression)) + scale(.76 + .24 * expression + .09 * second)), 
+        set(root, move(0, -.81 * lift) + rot(8 * lift - 3 * second) + scale(1 + .109 * lift + .041 * second, 1 + .139 * lift + .03 * second)), 
+        opacity(paths[1], .22 - .12 * v), set(paths[1], around(0, 10.25, scale(1, 1 - .19 * lift + .08 * second))), 
+        set(joy, move(0, .68 * (1 - expression)) + scale(.76 + .24 * expression + .09 * second)), 
         opacity(joy, expression), dust.forEach((el, i) => {
           const u = clamp((t - .096 - i % 3 * .032) / .63), a = i * Math.PI / 3 + .18 * u - 1.39, r = 11.7 + (i % 2 ? 5.45 : 7.1) * (u => 1 - (1 - clamp(u)) ** 3)(u), strength = beat(u, 0, .28, 1);
           set(el, move(Math.cos(a) * r, Math.sin(a) * r + 2.7 * u * u) + rot((i % 2 ? 1 : -1) * u * 35) + scale(.38 + .57 * strength)), 
@@ -160,7 +161,7 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
         ((i, x, y, r = 0, sx = 1, sy = sx, cx = 0, cy = 0) => {
           if (!x && !y && !r && 1 === sx && 1 === sy) return;
           const el = i < 0 ? root : paths[i];
-          change(el, "transform", move(x, y) + ((x, y, tr) => move(x, y) + tr + move(-x, -y))(cx, cy, rot(r) + scale(sx, sy)) + (el.getAttribute("transform") || ""));
+          change(el, "transform", move(x, y) + around(cx, cy, rot(r) + scale(sx, sy)) + (el.getAttribute("transform") || ""));
         })(-1, 0, -.48 * b, 4 * b, 1 + .036 * b);
         break;
       }

@@ -27,9 +27,18 @@ import { useMemo, forwardRef, useEffect, useImperativeHandle, useRef } from "rea
 
 // Render inside your own button. The button keeps its label and existing handlers.
 // For manual playback, call ref.current.play() after the action succeeds.
-const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#FFC544\" viewBox=\"-12 -12 24 24\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"rotate(11)\"><path fill=\"#FFC544\" d=\"M-3.41-6.13C-2.04-12.45 1.2-13.05 3.51-6.92C4.01-5.59 4.68-5.03 6.15-5.01C12.9-4.91 12.94-1.59 8.23 2.03Q7.02 2.95 7.63 4.86C9.55 11.24 6.34 12.19 1.58 8.98Q.17 8.03-1.83 9.16C-7.46 12.31-9.36 9.94-7.53 4.14Q-7.16 2.86-8.66 1.64C-13.64-2.44-11.43-5.37-5.56-4.85Q-3.74-4.7-3.41-6.13Z\"/><path d=\"M-7.53 4.14C-7.83 7.8-5.2 7.39-1.76 5.73Q0 4.82 1.96 5.81C5.44 7.72 8.05 7.91 7.63 4.86C9.55 11.24 6.34 12.19 1.58 8.98Q.17 8.03-1.83 9.16C-7.46 12.31-9.36 9.94-7.53 4.14Z\" fill=\"#361141\" opacity=\".15\"/></g><g opacity=\"0\"><path d=\"M-2.64-.83v1.52M2.64-.83v1.52\" fill=\"none\" stroke=\"#31223C\" stroke-width=\"1.74\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g opacity=\"0\"><path d=\"M-1.28 2.42Q0 4.11 1.28 2.42\" fill=\"none\" stroke=\"#31223C\" stroke-width=\"0.95\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g opacity=\"0\"><path fill=\"#FF602D\" d=\"M0-3Q.42-.42 3 0Q.42.42 0 3Q-.42.42-3 0Q-.42-.42 0-3Z\"/></g><g opacity=\"0\"><path fill=\"#FFC544\" d=\"M0-3Q.42-.42 3 0Q.42.42 0 3Q-.42.42-3 0Q-.42-.42 0-3Z\"/></g></g></svg>";
+const sizeBox = function opticalBox(name,size){
+ const t=Math.max(0,Math.min(1,(32-Number(size))/16))||0
+ const airy=['Voice','Attach','Filter','Branch','Tools','Undo','More','ArrowRight','Chevron','Enter','Plus','Check','Sort','Close','Activity','Play','Mic','Retry','Copy']
+ const dense=['Stop','Home','Agent','File','Calendar','Terminal','Monitor','Code','Image','App','Table','Model','Board','Inbox','Wallet','Lock','Archive','Database','Billing','Folder','Send','Prompt','Key']
+ const gain=airy.includes(name)?.065:dense.includes(name)?-.022:.016
+ const r=Math.round(12000/(1+t*gain))/1000
+ return [-r,-r,2*r,2*r].join(' ')
+};
+const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#FFC544\" viewBox=\"-11.905 -11.905 23.81 23.81\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"rotate(11)\"><path fill=\"#FFC544\" d=\"M-3.41-6.13C-2.04-12.45 1.2-13.05 3.51-6.92C4.01-5.59 4.68-5.03 6.15-5.01C12.9-4.91 12.94-1.59 8.23 2.03Q7.02 2.95 7.63 4.86C9.55 11.24 6.34 12.19 1.58 8.98Q.17 8.03-1.83 9.16C-7.46 12.31-9.36 9.94-7.53 4.14Q-7.16 2.86-8.66 1.64C-13.64-2.44-11.43-5.37-5.56-4.85Q-3.74-4.7-3.41-6.13Z\"/><path d=\"M-7.53 4.14C-7.83 7.8-5.2 7.39-1.76 5.73Q0 4.82 1.96 5.81C5.44 7.72 8.05 7.91 7.63 4.86C9.55 11.24 6.34 12.19 1.58 8.98Q.17 8.03-1.83 9.16C-7.46 12.31-9.36 9.94-7.53 4.14Z\" fill=\"#361141\" opacity=\".15\"/></g><g opacity=\"0\"><path d=\"M-2.64-.83v1.52M2.64-.83v1.52\" fill=\"none\" stroke=\"#31223C\" stroke-width=\"1.74\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g opacity=\"0\"><path d=\"M-1.28 2.42Q0 4.11 1.28 2.42\" fill=\"none\" stroke=\"#31223C\" stroke-width=\"0.95\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g opacity=\"0\"><path fill=\"#FF602D\" d=\"M0-3Q.42-.42 3 0Q.42.42 0 3Q-.42.42-3 0Q-.42-.42 0-3Z\"/></g><g opacity=\"0\"><path fill=\"#FFC544\" d=\"M0-3Q.42-.42 3 0Q.42.42 0 3Q-.42.42-3 0Q-.42-.42 0-3Z\"/></g></g></svg>";
+const defaultParts = undefined;
 export const JellyStar = forwardRef(function JellyStar(
-  { color = "#FFC544", size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
+  { color, endColor = color ? "same" : undefined, partColors = defaultParts, size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
 ) {
   const slot = useRef(null);
   const motion = useRef(null);
@@ -44,16 +53,17 @@ export const JellyStar = forwardRef(function JellyStar(
     const previous = button.getAttribute("aria-pressed");
     el.innerHTML = artwork;
     const svg = el.firstElementChild;
+    svg.setAttribute("viewBox", sizeBox("Star",size));
     svg.setAttribute("width", size);
     svg.setAttribute("height", size);
-    if (/^#[0-9a-f]{6}$/i.test(color)) {
-      for (const part of svg.querySelectorAll("[fill],[stroke]")) {
-        for (const key of ["fill", "stroke"]) {
-          if (part.getAttribute(key) === "#FFC544") part.setAttribute(key, color);
-        }
-      }
-      svg.setAttribute("data-color", color);
+    const valid = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+    const start = valid(color) ? color : svg.getAttribute("data-color");
+    const finish = valid(endColor) ? endColor : valid(color) ? start : undefined;
+    if (finish) {
+      svg.setAttribute("data-start-color", start);
+      svg.setAttribute("data-end-color", finish);
     }
+    if (partColors) svg.setAttribute("data-part-colors", JSON.stringify(partColors));
     const api = animate(el, Math.max(0.1, Math.min(4, Number(speed) || 1)), trigger, button, cutout ? punch : undefined,
       sound === 'soft' || sound === 'crisp' ? () => playSound(["bell",698,154], sound, samples) : undefined);
     motion.current = api;
@@ -64,17 +74,25 @@ export const JellyStar = forwardRef(function JellyStar(
       if (api.toggle && previous !== null) button.setAttribute("aria-pressed", previous);
       
     };
-  }, [color, size, speed, trigger, cutout, sound]);
+  }, [color, endColor, partColors, size, speed, trigger, cutout, sound]);
   const initial = useMemo(() => {
    let html = artwork.replace(/(width|height)="64"/g,(_,key)=>key+'="'+(Number(size)||24)+'"');
-   if(typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) html=html.replaceAll("#FFC544",color);
+   html=html.replace(/viewBox="[^"]+"/,'viewBox="'+sizeBox("Star",size)+'"');
+   html=paintSvg(html,"Star",typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color)?color:/^#[0-9a-f]{6}$/i.test(endColor)?"#FFC544":undefined,partColors);
    return {__html:html};
-  }, [size, color]);
+  }, [size, color, endColor, partColors]);
   return <span {...props} children={undefined} dangerouslySetInnerHTML={initial} ref={slot} aria-hidden="true" style={{display:"inline-flex", flex:"none", width:size, height:size, ...props.style}} />;
 });
 
 function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
-  const svg = slot.querySelector("svg"), root = svg.firstElementChild, ns = svg.namespaceURI, reduce = matchMedia("(prefers-reduced-motion:reduce)"), paths = [ ...root.children ];
+  const svg = slot.querySelector("svg"), root = svg.firstElementChild, ns = svg.namespaceURI, partMap = svg.hasAttribute("data-part-colors") ? JSON.parse(svg.getAttribute("data-part-colors")) : null, inspect = svg.hasAttribute("data-inspect-parts"), artworkIds = new Map, paintParts = [];
+  let paintIndex = 0;
+  if (inspect || partMap) for (const n of [ root, ...root.querySelectorAll("[fill],[stroke]") ]) {
+    const ids = {};
+    for (const key of n.getAttributeNames()) "fill" !== key && "stroke" !== key || (ids[key] = "p" + paintIndex++);
+    artworkIds.set(n, ids);
+  }
+  const reduce = matchMedia("(prefers-reduced-motion:reduce)"), paths = [ ...root.children ];
   let on = !1, tick = 0;
   const box = svg.getAttribute("data-color") || "#339CFF", clamp = n => Math.min(1, Math.max(n, 0)), ease = n => (n = clamp(n)) * n * (3 - 2 * n), scale = (x, y = x) => "scale(" + x + " " + y + ")", move = (x, y) => "translate(" + x + " " + y + ")", rot = a => "rotate(" + a + ")", set = (node, v) => node.setAttribute("transform", v);
   button.setAttribute("aria-pressed", "false");
@@ -85,6 +103,34 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
   const from = [ 1, 3, 5 ].map(i => parseInt(box.slice(i, i + 2), 16)), to = from.map((c, k) => "#FFC544" === box ? parseInt(colorMap.Star.slice(1 + 2 * k, 3 + 2 * k), 16) : Math.round(.91 * c));
   let previous = "";
   const restoreFrame = [], pigments = new Map;
+  function palette(name, base, ink) {
+    const rgb = [ 1, 3, 5 ].map(i => parseInt(ink.slice(i, i + 2), 16)), light = (.21 * rgb[0] + .72 * rgb[1] + .07 * rgb[2]) / 255, shade = (target, k) => "#" + rgb.map(c => Math.round(c + (target - c) * k).toString(16).padStart(2, "0")).join(""), deep = "Agent" === name ? shade(light < .22 ? 255 : 0, light < .22 ? .39 : .8) : shade(light < .28 ? 255 : 0, .74), lightDetail = "Agent" !== name && light > .73 ? shade(0, .76) : "white", accent = light > .65 ? shade(0, .38) : shade(255, .42);
+    return raw => raw === base ? ink : /^(white|#fff|#ffffff)$/i.test(raw) ? lightDetail : /^#[a-f0-9]{6}$/i.test(raw) ? /^#(241535|092443|601142|251852|31223C|361141|302058|54328D)$/i.test(raw) ? deep : "Coin" === name && "#FFF0A0" === raw || "Gem" === name && "#96E6FF" === raw ? lightDetail : [ "Coin", "Gem", "Flame", "Sprout", "Medal", "Trophy", "Rocket", "Lightbulb", "GraduationCap", "PartyPopper" ].includes(name) ? accent : ink : raw;
+  }
+  const initialInk = svg.getAttribute("data-start-color") || box, finish = svg.getAttribute("data-end-color"), customPaint = /^#[a-f0-9]{6}$/i.test(finish), inks = [], blend = (a, b, x) => x <= 0 ? a : x >= 1 ? b : "#" + [ 1, 3, 5 ].map(i => {
+    const c = parseInt(a.slice(i, i + 2), 16);
+    return Math.round(c + (parseInt(b.slice(i, i + 2), 16) - c) * x).toString(16).padStart(2, "0");
+  }).join("");
+  let lastAmount = 0;
+  if (customPaint || inspect || partMap) {
+    let motionIndex = 0;
+    const identity = x => x, startPaint = customPaint ? palette("Star", box, initialInk) : identity, endPaint = customPaint ? palette("Star", box, finish) : identity, normalize = x => "white" === x || "#fff" === x ? "#FFFFFF" : x.slice(0, 7);
+    for (const node of [ root, ...root.querySelectorAll("[fill],[stroke]") ]) for (const key of [ "fill", "stroke" ]) {
+      const raw = node.getAttribute(key);
+      if (!raw || "none" === raw) continue;
+      const id = artworkIds.get(node)?.[key] ?? "m" + motionIndex++;
+      if ("white" === raw && svg.hasAttribute("data-mask-white")) continue;
+      const setting = partMap?.[id], pair = "string" == typeof setting ? [ setting, setting ] : setting, override = Array.isArray(pair) && 2 === pair.length && pair.every(x => "string" == typeof x && /^#[0-9a-f]{6}$/i.test(x)), start = override ? pair[0] : normalize(startPaint(raw)), end = override ? pair[1] : normalize(endPaint(raw)), visiblePaint = n => [ ...n.children ].some(c => !c.hasAttribute(key) && ("g" === c.localName ? visiblePaint(c) : "clipPath" !== c.localName));
+      !inspect || node.closest("clipPath") || "g" === node.localName && !visiblePaint(node) || paintParts.push({
+        id: id,
+        node: node,
+        key: key,
+        raw: raw,
+        start: start,
+        end: end
+      }), (customPaint || override) && inks.push([ node, key, start, end, 9 === raw.length ? raw.slice(7) : "" ]);
+    }
+  }
   function clearFrame() {
     for (let i = restoreFrame.length - 1; i >= 0; i--) {
       const [n, k, x] = restoreFrame[i];
@@ -117,7 +163,7 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
     }(t, v), frameTime = t, frameState = v;
   }
   function tint(amount) {
-    clearFrame(), function(amount) {
+    clearFrame(), customPaint || function(amount) {
       const color = amount <= 0 ? box : "#" + from.map((c, k) => Math.round(c + (to[k] - c) * amount).toString(16).padStart(2, "0")).join("");
       if (previous !== color) for (const [node, key] of parts) node.setAttribute(key, color);
       previous = color;
@@ -126,7 +172,7 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
     B(.16, .49, .87), B(.55, .71, .91), clamp(v)), s = v - follow, change = (el, key, value) => {
       restoreFrame.push([ el, key, el.getAttribute(key) ]), el.setAttribute(key, value);
     }, dye = (i, c, k, attr, via) => {
-      if (k <= 0) return;
+      if (customPaint || k <= 0) return;
       const el = "number" == typeof i ? i < 0 ? root : paths[i] : i;
       let nodes = pigments.get(el);
       nodes || (nodes = [ el, ...el.querySelectorAll("[fill],[stroke]") ], pigments.set(el, nodes));
@@ -150,6 +196,15 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
           change(el, "transform", move(x, y) + around(cx, cy, rot(r) + scale(sx, sy)) + (el.getAttribute("transform") || ""));
         })(-1, 0, -1.22 * h, -8 * h + 3 * s, 1 + .073 * h), dye(3, "#FF4769", h), dye(4, "#977AFF", h);
         break;
+      }
+    }
+    if (inks.length || inspect) {
+      lastAmount = clamp(amount);
+      for (const [node, key, start, end, alpha] of inks) {
+        const old = node.getAttribute(key);
+        if ("none" === old) continue;
+        const next = (start === end ? start : blend(start, end, lastAmount)) + alpha;
+        old !== next && node.setAttribute(key, next);
       }
     }
   }
@@ -269,6 +324,13 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
     play: trigger,
     reset: reset,
     toggle: !0,
+    paintParts: paintParts,
+    recolor(p, start, end) {
+      if (!inspect || !paintParts.includes(p) || ![ start, end ].every(c => /^#[a-f0-9]{6}$/i.test(c))) return;
+      const {node: node, key: key, raw: raw} = p, alpha = 9 === raw.length ? raw.slice(7) : "", record = inks.find(r => r[0] === node && r[1] === key);
+      record ? (record[2] = start, record[3] = end) : inks.push([ node, key, start, end, alpha ]), 
+      p.start = start, p.end = end, node.setAttribute(key, blend(start, end, lastAmount) + alpha);
+    },
     destroy() {
       cancelAnimationFrame(tick);
       for (const [key, f] of pairs) button.removeEventListener(key, f);
@@ -348,4 +410,37 @@ function playSound(preset,style,generate){
   const src=ctx.createBufferSource()
   src.buffer=b;src.connect(ctx.destination);src.start()
  }catch{}
+}
+function palette(name,base,ink){
+ const rgb=[1,3,5].map(i=>parseInt(ink.slice(i,i+2),16))
+ const light=(rgb[0]*.21+rgb[1]*.72+rgb[2]*.07)/255
+ const shade=(target,k)=>'#'+rgb.map(c=>Math.round(c+(target-c)*k).toString(16).padStart(2,'0')).join('')
+ const deep=name==='Agent'?shade(light<.22?255:0,light<.22?.39:.8):light<.28?shade(255,.74):shade(0,.74)
+ const lightDetail=name!=='Agent'&&light>.73?shade(0,.76):'white'
+ const accent=light>.65?shade(0,.38):shade(255,.42)
+ return raw=>{
+   if(raw===base)return ink
+   if(/^(white|#fff|#ffffff)$/i.test(raw))return lightDetail
+   if(!/^#[a-f0-9]{6}$/i.test(raw))return raw
+   if(/^#(241535|092443|601142|251852|31223C|361141|302058|54328D)$/i.test(raw))return deep
+   if(name==='Coin'&&raw==='#FFF0A0'||name==='Gem'&&raw==='#96E6FF')return lightDetail
+   if(['Coin','Gem','Flame','Sprout','Medal','Trophy','Rocket','Lightbulb','GraduationCap','PartyPopper'].includes(name))return accent
+   return ink
+ }
+}
+function paintSvg(html,name,ink,partColors){
+ let index=0
+ const active=/^#[a-f0-9]{6}$/i.test(ink)
+ if(!active&&!partColors)return html
+ const base=html.match(/data-color="([^"]+)"/)[1]
+ if(!active)ink=base
+ const paint=active?palette(name,base,ink):x=>x
+ return html.replace('data-color="'+base+'"','data-color="'+ink+'"')
+  .replace(/<mask\b[\s\S]*?<\/mask>|(fill|stroke)="([^"]+)"/g,(s,key,v)=>{
+    if(!key)return s
+    const setting=partColors?.['p'+index++],pair=typeof setting==='string'?[setting,setting]:setting
+    if(v==='none')return s
+    const next=Array.isArray(pair)&&pair.length===2&&pair.every(x=>typeof x==='string'&&/^#[a-f0-9]{6}$/i.test(x))?pair[0]:paint(v)
+    return key+'="'+next+'"'
+  })
 }

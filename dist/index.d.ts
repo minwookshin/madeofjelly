@@ -2,6 +2,8 @@ import type { ComponentPropsWithoutRef, ForwardRefExoticComponent, RefAttributes
 export interface JellyHandle { play(): void; reset(): void }
 export interface JellyProps extends Omit<ComponentPropsWithoutRef<'span'>, 'children'|'dangerouslySetInnerHTML'|'color'> {
  color?: string
+ endColor?: string
+ partColors?: Record<string, string | readonly [string, string]>
  size?: number
  speed?: number
  trigger?: 'click'|'hover'|'manual'
@@ -109,3 +111,22 @@ export declare const JellyKey: JellyIcon
 export declare const JellyEye: JellyIcon
 export declare const JellyBilling: JellyIcon
 export declare const JellyWorkspace: JellyIcon
+export declare const JellyFlame: JellyIcon
+export declare const JellyTrophy: JellyIcon
+export declare const JellyTarget: JellyIcon
+export declare const JellyBolt: JellyIcon
+export declare const JellyGem: JellyIcon
+export declare const JellyPartyPopper: JellyIcon
+export declare const JellyLightbulb: JellyIcon
+export declare const JellyRocket: JellyIcon
+export declare const JellyGraduationCap: JellyIcon
+export declare const JellyMedal: JellyIcon
+export declare const JellySprout: JellyIcon
+export declare const JellyCoin: JellyIcon
+export declare const JellyMonitor: JellyIcon
+export declare const JellySmartphone: JellyIcon
+export declare const JellyExpand: JellyIcon
+export declare const JellyArrowRight: JellyIcon
+export declare const JellyPause: JellyIcon
+export declare const JellyEnter: JellyIcon
+export declare const JellyCursor: JellyIcon

@@ -28,15 +28,22 @@ import * as React from "react";
 import { JellyVolume } from "madeofjelly";
 function JellySlider({
   initial = 64,
+  frame,
+  onGrab,
   label = "Volume",
   onChange
 }) {
   const clamp = (n) => Math.min(100, Math.max(0, n));
-  const [value, set] = React.useState(() => clamp(initial)), [down, press] = React.useState(false);
+  const [local, set] = React.useState(() => clamp(initial)), [down, press] = React.useState(false);
+  const value = frame === void 0 ? local : clamp(frame);
   const active = React.useRef(null);
   const rail = React.useRef(null);
   const thumb = React.useRef(null);
   const position = React.useRef(value);
+  const useLayout = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+  useLayout(() => {
+    position.current = value;
+  }, [value]);
   const motion = React.useRef({
     x: 0,
     v: 0,
@@ -201,7 +208,7 @@ function JellySlider({
 @media(prefers-reduced-motion:reduce){.juJellySlider,.juJellySlider *,.juJellySlider *::before,.juJellySlider *::after{animation:none!important;transition:none!important}}
 ` } }),
     /* @__PURE__ */ jsxs("div", { className: "jxFace", children: [
-      /* @__PURE__ */ jsxs("div", { className: "jxRow", children: [
+      frame === void 0 && /* @__PURE__ */ jsxs("div", { className: "jxRow", children: [
         /* @__PURE__ */ jsx(JellyVolume, { size: 21 }),
         label,
         /* @__PURE__ */ jsxs("span", { className: "jxEnd jxNum", children: [
@@ -224,6 +231,7 @@ function JellySlider({
           onKeyDown: key,
           onPointerDown: (e) => {
             if (e.button !== 0 || active.current || !rail.current) return;
+            onGrab?.();
             const r = rail.current.getBoundingClientRect(), delta = e.clientX - r.left - r.width * value / 100;
             active.current = {
               id: e.pointerId,

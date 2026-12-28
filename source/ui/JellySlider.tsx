@@ -27,16 +27,21 @@ import * as React from "react";
 import { JellyVolume } from "madeofjelly";
 export function JellySlider({
   initial = 64,
+  frame,
+  onGrab,
   label = "Volume",
   onChange,
 }: {
   initial?: number;
+  frame?: number;
+  onGrab?: () => void;
   label?: string;
   onChange?: (v: number) => void;
 }) {
   const clamp = (n: number) => Math.min(100, Math.max(0, n));
-  const [value, set] = React.useState(() => clamp(initial)),
+  const [local, set] = React.useState(() => clamp(initial)),
     [down, press] = React.useState(false);
+  const value = frame === undefined ? local : clamp(frame);
   const active = React.useRef<{
     id: number;
     start: number;
@@ -47,6 +52,8 @@ export function JellySlider({
   const rail = React.useRef<HTMLDivElement>(null);
   const thumb = React.useRef<HTMLSpanElement>(null);
   const position = React.useRef(value);
+  const useLayout = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+  useLayout(() => { position.current = value; }, [value]);
   const motion = React.useRef({
     x: 0,
     v: 0,
@@ -219,11 +226,11 @@ export function JellySlider({
 @media(prefers-reduced-motion:reduce){.juJellySlider,.juJellySlider *,.juJellySlider *::before,.juJellySlider *::after{animation:none!important;transition:none!important}}
 ` }} />
       <div className="jxFace">
-        <div className="jxRow">
+        {frame === undefined && <div className="jxRow">
           <JellyVolume size={21} />
           {label}
           <span className="jxEnd jxNum">{value}%</span>
-        </div>
+        </div>}
         <div
           className="grip"
           data-down={down}
@@ -237,6 +244,7 @@ export function JellySlider({
           onKeyDown={key}
           onPointerDown={(e) => {
             if (e.button !== 0 || active.current || !rail.current) return;
+            onGrab?.();
             const r = rail.current.getBoundingClientRect(),
               delta = e.clientX - r.left - (r.width * value) / 100;
             active.current = {

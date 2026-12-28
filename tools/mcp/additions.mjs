@@ -22,7 +22,7 @@ icon('Send',blue,'submit prompt message arrow up input run 전송',1150,0,['pop'
 icon('Stop',pink,'cancel abort interrupt end pause generation execution 중지',995,0,['tap',248,85],
  dot(0,0,10.55),rect(-4.82,-4.82,9.64,9.64,2.78,w))
 icon('Retry',mint,'regenerate refresh reload repeat sync restart retry 다시',1420,2,['pop',560,104],
- g(line('M7.68-3.36A8.36 8.36 0 1 0 7.9 2.85',3.7)+line('M8.43-8.42V-2.21H2.17',3.7)))
+ g(line('M7.68-3.38A8.32 8.32 0 1 0 7.29 4.27',3.95)+line('M8.46-8.19V-3Q8.46-2.1 7.5-2.1H2.25',3.55)))
 icon('Copy',violet,'duplicate clipboard paste response code 복사',1390,-3,['snap',605,105],
  g(rect(-10.2,-10.2,15.65,16.7,4.87),.51),rect(-5.24,-5.97,15.5,16.22,4.86),g(tick,0))
 icon('Edit',gold,'pencil compose rename write modify draft 수정 쓰기',1340,3,['paper',540,129],
@@ -52,4 +52,50 @@ icon('User',violet,'profile person avatar account member human login 사용자 �
  dot(0,-5.69,5.22),path('M-9.56 7.33C-9.56 2.98-4.69 1.19 0 1.19S9.56 2.98 9.56 7.33Q9.56 10.37 5.84 10.37H-5.84Q-9.56 10.37-9.56 7.33Z'),g(line('M-1.88-5.65V-5.12M1.88-5.65V-5.12',1.39,ink),0))
 icon('More',sky,'ellipsis menu dots typing loading processing thinking options 더보기',1260,0,['pop',503,100],
  dot(-7.71,0,3.04),dot(0,0,3.04),dot(7.71,0,3.04))
+import {collection} from './collection.mjs'
+rows.push(...collection({blue,sky,mint,pink,red,gold,violet,w,ink,path,line,rect,dot,g,spark,tick}))
+import {rewards} from "./rewards.mjs"
+rows.push(...rewards({blue,sky,mint,pink,red,gold,violet,w,ink,path,line,rect,dot,g,spark,tick}))
 export default rows
+
+// Compression, return stiffness, pivot and minimum contact time.
+function control(name,color,keys,ms,tilt,feel,layers,pose){
+ rows.push({name,color,keys:'new ui control '+keys,ms,tilt,voice:['pop',540,105],
+   feel,svg:layers.join('').replaceAll('@',color),pose})
+}
+control('Monitor',blue,'desktop screen display web preview computer 모니터 데스크탑',1150,-1,[1.1,367,9,92],[
+ line('M0 4V9M-5.2 9H5.2',3.45),
+ g(rect(-11,-10.2,22,16.45,4.95)+rect(-7.8,-7,15.6,10.05,2.25,w)),
+ g(line('M-2.5-2.9v1.85m5-1.85v1.85',2.1))
+],`const nod=curve(0,0,.13,1.55,.35,-1.65,.54,.55,.74,-.16,1,0), r=curve(0,0,.14,-3,.36,6,.6,-2,.87,0,1,0);
+const frame=move(0,nod)+around(0,5,rot(r)+scale(1+nod*.043,1-nod*.079));
+S(1,frame);S(2,frame+move(1.8*B(.1,.37,.77),0)+around(0,-2,scale(1,1-.93*B(.44,.51,.59))))`)
+control('Smartphone',violet,'mobile phone device viewport responsive preview 아이폰 스마트폰 모바일',1250,2,[.96,393,9,86],[
+ g(rect(-7.8,-11,15.6,22,4.85)+rect(-4.94,-8.3,9.88,16.6,2.48,w)+rect(-2.42,-9.1,4.84,2.6,1.3)),
+ rect(-2.44,4.73,4.88,1.88,.94)
+],`const twist=curve(0,0,.13,-9,.37,95,.51,90,.78,-5,.89,1.5,1,0),tuck=B(.08,.25,.42)+B(.53,.66,.82);
+pose(-1.45*B(.08,.3,.61),twist,0,-.056*tuck);S(1,move(0,-1.2*B(.13,.35,.64))+around(0,5.67,scale(1-.36*tuck,1+.2*tuck)))`)
+control('Expand',violet,'full screen arrows maximize enlarge zoom open resize 확대 전체화면',965,-1,[1.05,415,1,82],[
+ line('M2.1-2.1L8.55-8.55M2.45-8.55H8.55V-2.45',3.75),
+ line('M-2.1 2.1L-8.55 8.55M-2.45 8.55H-8.55V2.45',3.75)
+],`const d=curve(0,0,.15,-1.82,.38,1.48,.58,-.5,.77,.18,1,0);
+for(let j=0;j<2;j++){const s=j?-1:1;S(j,move(s*d,-s*d)+around(8.55*s,-8.55*s,scale(1+.115*d)))}`)
+control('ArrowRight',blue,'continue next forward navigation approve 다음 오른쪽 화살표',975,0,[.99,432,0,79],[
+ line('M-9 0H8.7',4),line('M1.85-7.2L9.1 0 1.85 7.2',4)
+],`const head=curve(0,0,.16,-3.65,.39,2.2,.6,-.88,.77,.29,1,0),tail=curve(0,0,.22,-.7,.49,5.75,.7,-.76,.84,.28,1,0);
+S(0,move(tail,0)+around(-9,0,scale(1+(head-tail)/17.7,1-.035*head)));
+S(1,move(head,0)+around(9.1,0,scale(1+.069*head,1-.047*head)))`)
+control('Pause',blue,'media player pause playback hold 일시정지',1100,1,[1.12,374,8,96],[
+ dot(0,0,10.63),rect(-4.2,-4.89,3.12,9.78,1.56,w),rect(1.08,-4.89,3.12,9.78,1.56,w)
+],`for(let j=0;j<2;j++){const k=j*.105,a=B(.01+k,.2+k,.39+k),b=B(.18+k,.39+k,.61+k),c=B(.39+k,.55+k,.78+k),x=j?2.64:-2.64;
+S(j+1,move(0,1.85*a-1.4*b+.38*c)+around(x,0,scale(1+.26*a-.12*b,1-.59*a+.19*b-.08*c)))}`)
+control('Enter',mint,'return submit command keyboard shortcut 엔터 리턴',1050,-1,[1.07,396,7,89],[
+ line('M9-7.6V-2Q9 2.65 4 2.65H-8.7',3.95),line('M-2.95-3.1L-8.7 2.65-2.95 8.4',3.95)
+],`const push=curve(0,0,.16,4.7,.39,-.9,.61,.55,.86,0,1,0),d=curve(0,0,.21,-2.8,.44,1.68,.66,-.59,.84,.14,1,0);
+S(0,around(9,2.65,scale(1+d/17.7,1-push/10.25)));S(1,move(-d,0)+around(-8.7,2.65,scale(1+.07*d,1-.04*d)))`)
+control('Cursor',pink,'pointer follow mouse collaboration presence 커서 마우스',1090,-3,[1.04,402,-7,85],[
+ path('M-9.65-6.8Q-10.75-11.9-6.05-9.7L9.15-2.15Q13.75.3 8.55 1.95L3.25 3.3Q1.6 3.7.84 5.25L-1.15 9.3Q-3.7 13.15-5.45 7.9Z'),
+ g(line('M-7.5-6.1l-2.1-2.1M-3.9-7.4v-2.9M-7.55-2.6h-2.8',1.8),0)
+],`const aim=B(.01,.17,.38),tap=B(.17,.33,.52),lift=B(.32,.52,.82),m=curve(0,0,.17,2,.32,3.9,.55,-.8,.75,.26,1,0);
+S(0,move(m,m)+around(-9,-9,rot(-9*aim+6*lift)+scale(1-.12*tap+.04*lift,1-.24*tap+.065*lift)));
+S(1,around(-4,-4,scale(.62+.48*E(.28,.55))),B(.25,.36,.55))`)

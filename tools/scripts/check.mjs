@@ -17,8 +17,8 @@ assert.deepEqual(cli(), names);
 assert.deepEqual(cli("ui"), components);
 assert.equal(new Set(names).size, names.length);
 assert.equal(new Set(components).size, components.length);
-assert.equal(names.length, 100);
-assert.equal(components.length, 50);
+assert.equal(names.length, 119);
+assert.equal(components.length, 74);
 for (const name of names) {
   for (const path of [
     `svg/Jelly${name}.svg`,

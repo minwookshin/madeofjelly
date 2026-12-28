@@ -27,9 +27,18 @@ import { useMemo, forwardRef, useEffect, useImperativeHandle, useRef } from "rea
 
 // Render inside your own button. The button keeps its label and existing handlers.
 // For manual playback, call ref.current.play() after the action succeeds.
-const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#22CA91\" viewBox=\"-12 -12 24 24\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><path fill=\"#22CA91\" d=\"M-8.7 5V-6Q-8.7-10-4-10H4Q8.7-10 8.7-6V5Z\"/><path fill=\"#22CA91\" d=\"M-8.7 4H8.7V9Q8.7 11 7 10L4 8 1 10Q0 11-1 10L-4 8-7 10Q-8.7 11-8.7 9Z\"/><rect x=\"-5\" y=\"-6.1\" width=\"10\" height=\"2.2\" rx=\"1.1\" fill=\"white\"/><rect x=\"-5\" y=\"-1.8\" width=\"6\" height=\"2.2\" rx=\"1.1\" fill=\"white\"/><rect x=\"-5\" y=\"2.4\" width=\"10\" height=\"2.2\" rx=\"1.1\" fill=\"white\"/></g></svg>";
+const sizeBox = function opticalBox(name,size){
+ const t=Math.max(0,Math.min(1,(32-Number(size))/16))||0
+ const airy=['Voice','Attach','Filter','Branch','Tools','Undo','More','ArrowRight','Chevron','Enter','Plus','Check','Sort','Close','Activity','Play','Mic','Retry','Copy']
+ const dense=['Stop','Home','Agent','File','Calendar','Terminal','Monitor','Code','Image','App','Table','Model','Board','Inbox','Wallet','Lock','Archive','Database','Billing','Folder','Send','Prompt','Key']
+ const gain=airy.includes(name)?.065:dense.includes(name)?-.022:.016
+ const r=Math.round(12000/(1+t*gain))/1000
+ return [-r,-r,2*r,2*r].join(' ')
+};
+const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#22CA91\" viewBox=\"-12.133 -12.133 24.266 24.266\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><path fill=\"#22CA91\" d=\"M-8.7 5V-6Q-8.7-10-4-10H4Q8.7-10 8.7-6V5Z\"/><path fill=\"#22CA91\" d=\"M-8.7 4H8.7V9Q8.7 11 7 10L4 8 1 10Q0 11-1 10L-4 8-7 10Q-8.7 11-8.7 9Z\"/><rect x=\"-5\" y=\"-6.1\" width=\"10\" height=\"2.2\" rx=\"1.1\" fill=\"white\"/><rect x=\"-5\" y=\"-1.8\" width=\"6\" height=\"2.2\" rx=\"1.1\" fill=\"white\"/><rect x=\"-5\" y=\"2.4\" width=\"10\" height=\"2.2\" rx=\"1.1\" fill=\"white\"/></g></svg>";
+const defaultParts = undefined;
 export const JellyBilling = forwardRef(function JellyBilling(
-  { color = "#22CA91", size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
+  { color, endColor = color ? "same" : undefined, partColors = defaultParts, size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
 ) {
   const slot = useRef(null);
   const motion = useRef(null);
@@ -44,16 +53,17 @@ export const JellyBilling = forwardRef(function JellyBilling(
     const previous = button.getAttribute("aria-pressed");
     el.innerHTML = artwork;
     const svg = el.firstElementChild;
+    svg.setAttribute("viewBox", sizeBox("Billing",size));
     svg.setAttribute("width", size);
     svg.setAttribute("height", size);
-    if (/^#[0-9a-f]{6}$/i.test(color)) {
-      for (const part of svg.querySelectorAll("[fill],[stroke]")) {
-        for (const key of ["fill", "stroke"]) {
-          if (part.getAttribute(key) === "#22CA91") part.setAttribute(key, color);
-        }
-      }
-      svg.setAttribute("data-color", color);
+    const valid = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+    const start = valid(color) ? color : svg.getAttribute("data-color");
+    const finish = valid(endColor) ? endColor : valid(color) ? start : undefined;
+    if (finish) {
+      svg.setAttribute("data-start-color", start);
+      svg.setAttribute("data-end-color", finish);
     }
+    if (partColors) svg.setAttribute("data-part-colors", JSON.stringify(partColors));
     const api = animate(el, Math.max(0.1, Math.min(4, Number(speed) || 1)), trigger, button, cutout ? punch : undefined,
       sound === 'soft' || sound === 'crisp' ? () => playSound(["paper",363,113], sound, samples) : undefined);
     motion.current = api;
@@ -64,17 +74,25 @@ export const JellyBilling = forwardRef(function JellyBilling(
       if (api.toggle && previous !== null) button.setAttribute("aria-pressed", previous);
       
     };
-  }, [color, size, speed, trigger, cutout, sound]);
+  }, [color, endColor, partColors, size, speed, trigger, cutout, sound]);
   const initial = useMemo(() => {
    let html = artwork.replace(/(width|height)="64"/g,(_,key)=>key+'="'+(Number(size)||24)+'"');
-   if(typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) html=html.replaceAll("#22CA91",color);
+   html=html.replace(/viewBox="[^"]+"/,'viewBox="'+sizeBox("Billing",size)+'"');
+   html=paintSvg(html,"Billing",typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color)?color:/^#[0-9a-f]{6}$/i.test(endColor)?"#22CA91":undefined,partColors);
    return {__html:html};
-  }, [size, color]);
+  }, [size, color, endColor, partColors]);
   return <span {...props} children={undefined} dangerouslySetInnerHTML={initial} ref={slot} aria-hidden="true" style={{display:"inline-flex", flex:"none", width:size, height:size, ...props.style}} />;
 });
 
 function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
-  const svg = slot.querySelector("svg"), root = svg.firstElementChild, ns = svg.namespaceURI, reduce = matchMedia("(prefers-reduced-motion:reduce)"), paths = [ ...root.children ];
+  const svg = slot.querySelector("svg"), root = svg.firstElementChild, ns = svg.namespaceURI, partMap = svg.hasAttribute("data-part-colors") ? JSON.parse(svg.getAttribute("data-part-colors")) : null, inspect = svg.hasAttribute("data-inspect-parts"), artworkIds = new Map, paintParts = [];
+  let paintIndex = 0;
+  if (inspect || partMap) for (const n of [ root, ...root.querySelectorAll("[fill],[stroke]") ]) {
+    const ids = {};
+    for (const key of n.getAttributeNames()) "fill" !== key && "stroke" !== key || (ids[key] = "p" + paintIndex++);
+    artworkIds.set(n, ids);
+  }
+  const reduce = matchMedia("(prefers-reduced-motion:reduce)"), paths = [ ...root.children ];
   function add(tag, attrs, parent = root) {
     const n = document.createElementNS(ns, tag);
     for (const [key, value] of Object.entries(attrs)) n.setAttribute(key, value);
@@ -86,12 +104,9 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
   const from = [ 1, 3, 5 ].map(i => parseInt(box.slice(i, i + 2), 16)), to = from.map((c, k) => original.Billing === box ? parseInt(colorMap.Billing.slice(1 + 2 * k, 3 + 2 * k), 16) : Math.round(.91 * c));
   let previous = "";
   const marks = [], restoreFrame = [];
-  function clearFrame() {
-    for (let i = restoreFrame.length - 1; i >= 0; i--) {
-      const [n, k, x] = restoreFrame[i];
-      null == x ? n.removeAttribute(k) : n.setAttribute(k, x);
-    }
-    restoreFrame.length = 0;
+  function palette(name, base, ink) {
+    const rgb = [ 1, 3, 5 ].map(i => parseInt(ink.slice(i, i + 2), 16)), light = (.21 * rgb[0] + .72 * rgb[1] + .07 * rgb[2]) / 255, shade = (target, k) => "#" + rgb.map(c => Math.round(c + (target - c) * k).toString(16).padStart(2, "0")).join(""), deep = "Agent" === name ? shade(light < .22 ? 255 : 0, light < .22 ? .39 : .8) : shade(light < .28 ? 255 : 0, .74), lightDetail = "Agent" !== name && light > .73 ? shade(0, .76) : "white", accent = light > .65 ? shade(0, .38) : shade(255, .42);
+    return raw => raw === base ? ink : /^(white|#fff|#ffffff)$/i.test(raw) ? lightDetail : /^#[a-f0-9]{6}$/i.test(raw) ? /^#(241535|092443|601142|251852|31223C|361141|302058|54328D)$/i.test(raw) ? deep : "Coin" === name && "#FFF0A0" === raw || "Gem" === name && "#96E6FF" === raw ? lightDetail : [ "Coin", "Gem", "Flame", "Sprout", "Medal", "Trophy", "Rocket", "Lightbulb", "GraduationCap", "PartyPopper" ].includes(name) ? accent : ink : raw;
   }
   new Map, marks.push(add("circle", {
     cx: 0,
@@ -108,6 +123,37 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
     "stroke-linejoin": "round",
     opacity: 0
   }));
+  const initialInk = svg.getAttribute("data-start-color") || box, finish = svg.getAttribute("data-end-color"), customPaint = /^#[a-f0-9]{6}$/i.test(finish), inks = [], blend = (a, b, x) => x <= 0 ? a : x >= 1 ? b : "#" + [ 1, 3, 5 ].map(i => {
+    const c = parseInt(a.slice(i, i + 2), 16);
+    return Math.round(c + (parseInt(b.slice(i, i + 2), 16) - c) * x).toString(16).padStart(2, "0");
+  }).join("");
+  let carry = 0, lastAmount = 0;
+  if (customPaint || inspect || partMap) {
+    let motionIndex = 0;
+    const identity = x => x, startPaint = customPaint ? palette("Billing", box, initialInk) : identity, endPaint = customPaint ? palette("Billing", box, finish) : identity, normalize = x => "white" === x || "#fff" === x ? "#FFFFFF" : x.slice(0, 7);
+    for (const node of [ root, ...root.querySelectorAll("[fill],[stroke]") ]) for (const key of [ "fill", "stroke" ]) {
+      const raw = node.getAttribute(key);
+      if (!raw || "none" === raw) continue;
+      const id = artworkIds.get(node)?.[key] ?? "m" + motionIndex++;
+      if ("white" === raw && svg.hasAttribute("data-mask-white")) continue;
+      const setting = partMap?.[id], pair = "string" == typeof setting ? [ setting, setting ] : setting, override = Array.isArray(pair) && 2 === pair.length && pair.every(x => "string" == typeof x && /^#[0-9a-f]{6}$/i.test(x)), start = override ? pair[0] : normalize(startPaint(raw)), end = override ? pair[1] : normalize(endPaint(raw)), visiblePaint = n => [ ...n.children ].some(c => !c.hasAttribute(key) && ("g" === c.localName ? visiblePaint(c) : "clipPath" !== c.localName));
+      !inspect || node.closest("clipPath") || "g" === node.localName && !visiblePaint(node) || paintParts.push({
+        id: id,
+        node: node,
+        key: key,
+        raw: raw,
+        start: start,
+        end: end
+      }), (customPaint || override) && inks.push([ node, key, start, end, 9 === raw.length ? raw.slice(7) : "" ]);
+    }
+  }
+  function clearFrame() {
+    for (let i = restoreFrame.length - 1; i >= 0; i--) {
+      const [n, k, x] = restoreFrame[i];
+      null == x ? n.removeAttribute(k) : n.setAttribute(k, x);
+    }
+    restoreFrame.length = 0;
+  }
   let frameTime = 1, frameState = 0;
   function paint(t, v) {
     clearFrame(), function(t, v) {
@@ -128,7 +174,7 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
     }(t, v), frameTime = t, frameState = v;
   }
   function tint(amount) {
-    clearFrame(), function(amount) {
+    clearFrame(), customPaint || function(amount) {
       const color = amount <= 0 ? box : "#" + from.map((c, k) => Math.round(c + (to[k] - c) * amount).toString(16).padStart(2, "0")).join("");
       if (previous !== color) for (const [node, key] of parts) node.setAttribute(key, color);
       previous = color;
@@ -151,6 +197,15 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
         shift(-1, 0, -1.75 * p + .78 * hit, -5 * h), shift(1, 0, 0, 0, 1, 1 + .34 * q, 0, 4), 
         mark(0, 6 + 3 * h, 4 + 2 * h, h, 0, 1.04), mark(1, 6 + 3 * h, 4 + 2 * h, h, -8 * h, .72);
         break;
+      }
+    }
+    if (inks.length || inspect) {
+      age < 255 && (amount += carry * (1 - amount)), lastAmount = clamp(amount);
+      for (const [node, key, start, end, alpha] of inks) {
+        const old = node.getAttribute(key);
+        if ("none" === old) continue;
+        const next = (start === end ? start : blend(start, end, lastAmount)) + alpha;
+        old !== next && node.setAttribute(key, next);
       }
     }
   }
@@ -235,8 +290,9 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
   function trigger(event) {
     if ("hover" !== mode && sound?.(), event?.isTrusted && 0 === event.detail) return cancelAnimationFrame(tick), 
     tick = 0, void rest();
-    reduce.matches ? rest() : (1 === position ? (position = 0, rate = 1, age = 0) : position > .1 && (again = !0, 
-    age > fade && (age = 255 * (1 - clamp((age - fade) / 510)))), start());
+    reduce.matches ? rest() : (1 === position ? (position = 0, rate = 1, carry = lastAmount, 
+    age = 0) : position > .1 && (again = !0, carry = 0, age > fade && (age = 255 * (1 - clamp((age - fade) / 510)))), 
+    start());
   }
   function reset() {
     cancelAnimationFrame(tick), tick = 0, on = down = !1, heldId = null, rate = 1, until = 0, 
@@ -263,6 +319,13 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
     play: trigger,
     reset: reset,
     toggle: !1,
+    paintParts: paintParts,
+    recolor(p, start, end) {
+      if (!inspect || !paintParts.includes(p) || ![ start, end ].every(c => /^#[a-f0-9]{6}$/i.test(c))) return;
+      const {node: node, key: key, raw: raw} = p, alpha = 9 === raw.length ? raw.slice(7) : "", record = inks.find(r => r[0] === node && r[1] === key);
+      record ? (record[2] = start, record[3] = end) : inks.push([ node, key, start, end, alpha ]), 
+      p.start = start, p.end = end, node.setAttribute(key, blend(start, end, lastAmount) + alpha);
+    },
     destroy() {
       cancelAnimationFrame(tick);
       for (const [key, f] of pairs) button.removeEventListener(key, f);
@@ -342,4 +405,37 @@ function playSound(preset,style,generate){
   const src=ctx.createBufferSource()
   src.buffer=b;src.connect(ctx.destination);src.start()
  }catch{}
+}
+function palette(name,base,ink){
+ const rgb=[1,3,5].map(i=>parseInt(ink.slice(i,i+2),16))
+ const light=(rgb[0]*.21+rgb[1]*.72+rgb[2]*.07)/255
+ const shade=(target,k)=>'#'+rgb.map(c=>Math.round(c+(target-c)*k).toString(16).padStart(2,'0')).join('')
+ const deep=name==='Agent'?shade(light<.22?255:0,light<.22?.39:.8):light<.28?shade(255,.74):shade(0,.74)
+ const lightDetail=name!=='Agent'&&light>.73?shade(0,.76):'white'
+ const accent=light>.65?shade(0,.38):shade(255,.42)
+ return raw=>{
+   if(raw===base)return ink
+   if(/^(white|#fff|#ffffff)$/i.test(raw))return lightDetail
+   if(!/^#[a-f0-9]{6}$/i.test(raw))return raw
+   if(/^#(241535|092443|601142|251852|31223C|361141|302058|54328D)$/i.test(raw))return deep
+   if(name==='Coin'&&raw==='#FFF0A0'||name==='Gem'&&raw==='#96E6FF')return lightDetail
+   if(['Coin','Gem','Flame','Sprout','Medal','Trophy','Rocket','Lightbulb','GraduationCap','PartyPopper'].includes(name))return accent
+   return ink
+ }
+}
+function paintSvg(html,name,ink,partColors){
+ let index=0
+ const active=/^#[a-f0-9]{6}$/i.test(ink)
+ if(!active&&!partColors)return html
+ const base=html.match(/data-color="([^"]+)"/)[1]
+ if(!active)ink=base
+ const paint=active?palette(name,base,ink):x=>x
+ return html.replace('data-color="'+base+'"','data-color="'+ink+'"')
+  .replace(/<mask\b[\s\S]*?<\/mask>|(fill|stroke)="([^"]+)"/g,(s,key,v)=>{
+    if(!key)return s
+    const setting=partColors?.['p'+index++],pair=typeof setting==='string'?[setting,setting]:setting
+    if(v==='none')return s
+    const next=Array.isArray(pair)&&pair.length===2&&pair.every(x=>typeof x==='string'&&/^#[a-f0-9]{6}$/i.test(x))?pair[0]:paint(v)
+    return key+'="'+next+'"'
+  })
 }

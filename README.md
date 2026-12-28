@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  100 animated icons and 50 React components with a little bounce.
+  119 animated icons and 74 React components with a little bounce.
 </p>
 <p align="center">
   <a href="https://madeofjelly.com">Icons</a> ·
@@ -20,6 +20,8 @@
 </p>
 
 ## Install
+
+Import icons from `madeofjelly` (React), `madeofjelly/vue`, `madeofjelly/solid` or `madeofjelly/vanilla`. UI components use React.
 
 ```sh
 npm install madeofjelly

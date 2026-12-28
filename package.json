@@ -6,28 +6,28 @@
   "author": "Minwook Shin",
   "type": "module",
   "sideEffects": false,
-  "main": "./index.js",
-  "types": "./index.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./index.d.ts",
-      "import": "./index.js",
-      "default": "./index.js"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./package.json": "./package.json",
     "./ui": {
-      "types": "./ui/index.d.ts",
-      "import": "./ui/index.js",
-      "default": "./ui/index.js"
+      "types": "./dist/ui/index.d.ts",
+      "import": "./dist/ui/index.js",
+      "default": "./dist/ui/index.js"
     },
     "./ui/*": {
-      "types": "./ui/*.d.ts",
-      "import": "./ui/*.js",
-      "default": "./ui/*.js"
+      "types": "./dist/ui/*.d.ts",
+      "import": "./dist/ui/*.js",
+      "default": "./dist/ui/*.js"
     }
   },
   "bin": {
-    "madeofjelly": "./cli.mjs"
+    "madeofjelly": "./tools/cli.mjs"
   },
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0"
@@ -41,8 +41,8 @@
   "private": true,
   "repository": "github:minwookshin/madeofjelly",
   "scripts": {
-    "test": "node check.mjs",
-    "build:mcp": "node build-mcp.mjs"
+    "test": "node tools/scripts/check.mjs",
+    "build:mcp": "node tools/scripts/build-mcp.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",

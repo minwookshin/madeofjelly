@@ -52,7 +52,7 @@ function add() {
     const target = resolve(dir, file);
     copyFileSync(
       fileURLToPath(
-        new URL((ui ? "./source/ui/" : "./source/") + file, import.meta.url),
+        new URL((ui ? "../source/ui/" : "../source/icons/") + file, import.meta.url),
       ),
       target,
       constants.COPYFILE_EXCL,
@@ -64,7 +64,7 @@ try {
   if (command === "add") add();
   else if (command === "list")
     console.log((args[0] === "ui" ? components : names).join("\n"));
-  else if (command === "mcp") await import("./jelly-mcp.cjs");
+  else if (command === "mcp") await import("../dist/jelly-mcp.cjs");
   else {
     console.log(
       "madeofjelly list [ui] | add [ui] <names...> [--dir components/jelly] | mcp",

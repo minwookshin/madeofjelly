@@ -52,6 +52,4 @@ icon('User',violet,'profile person avatar account member human login 사용자 �
  dot(0,-5.69,5.22),path('M-9.56 7.33C-9.56 2.98-4.69 1.19 0 1.19S9.56 2.98 9.56 7.33Q9.56 10.37 5.84 10.37H-5.84Q-9.56 10.37-9.56 7.33Z'),g(line('M-1.88-5.65V-5.12M1.88-5.65V-5.12',1.39,ink),0))
 icon('More',sky,'ellipsis menu dots typing loading processing thinking options 더보기',1260,0,['pop',503,100],
  dot(-7.71,0,3.04),dot(0,0,3.04),dot(7.71,0,3.04))
-import {collection} from './collection.mjs'
-rows.push(...collection({blue,sky,mint,pink,red,gold,violet,w,ink,path,line,rect,dot,g,spark,tick}))
 export default rows

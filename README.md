@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  293 animated icons and 102 React components with a little bounce.
+  293 animated icons, 102 React components and 23 sound cards with a little bounce.
 </p>
 <p align="center">
   <a href="https://madeofjelly.com">Icons</a> ·
@@ -42,6 +42,20 @@ export function Contact({ email }) {
   );
 }
 ```
+
+## Interaction sounds
+
+[Try the sounds](https://madeofjelly.com/sounds) or import one in browser code after installing `madeofjelly`.
+
+```js
+import { playHeartPop } from 'madeofjelly/sounds/pop'
+
+document.querySelector('#like').addEventListener('click', () => playHeartPop({ volume: 0.5 }))
+```
+
+Call from a user gesture. Volume ranges from 0 to 1. Speed ranges from 0.5 to 2 and changes pitch. Each cue cycles through three takes. The gallery groups both toggle directions into one card. The package exports both separately.
+
+To match the gallery's timing and sound for any of the 293 icons, import `playIconSound` from `madeofjelly/sounds/icons` and call `playIconSound('Star')` on click. Use `{ reverse: true }` for the return gesture. This helper includes the full bank. For smaller bundles use individual imports. Existing icons and components stay silent by default.
 
 ## Make it yours
 

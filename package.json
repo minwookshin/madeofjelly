@@ -1,7 +1,7 @@
 {
   "name": "madeofjelly",
-  "version": "0.5.1",
-  "description": "Jelly animated icons for React, Vue, Solid and vanilla JS, React UI components, source CLI and local MCP server",
+  "version": "0.6.0",
+  "description": "Jelly animated icons, React components and interaction sounds for the web",
   "homepage": "https://madeofjelly.com",
   "author": "Minwook Shin",
   "type": "module",
@@ -39,6 +39,136 @@
       "types": "./dist/solid.d.ts",
       "import": "./dist/solid.js",
       "default": "./dist/solid.js"
+    },
+    "./sounds": {
+      "types": "./dist/sounds/index.d.ts",
+      "import": "./dist/sounds/index.js",
+      "default": "./dist/sounds/index.js"
+    },
+    "./sounds/icons": {
+      "types": "./dist/sounds/icons.d.ts",
+      "import": "./dist/sounds/icons.js",
+      "default": "./dist/sounds/icons.js"
+    },
+    "./sounds/soft-tap": {
+      "types": "./dist/sounds/soft-tap.d.ts",
+      "import": "./dist/sounds/soft-tap.js",
+      "default": "./dist/sounds/soft-tap.js"
+    },
+    "./sounds/press": {
+      "types": "./dist/sounds/press.d.ts",
+      "import": "./dist/sounds/press.js",
+      "default": "./dist/sounds/press.js"
+    },
+    "./sounds/release": {
+      "types": "./dist/sounds/release.d.ts",
+      "import": "./dist/sounds/release.js",
+      "default": "./dist/sounds/release.js"
+    },
+    "./sounds/tick": {
+      "types": "./dist/sounds/tick.d.ts",
+      "import": "./dist/sounds/tick.js",
+      "default": "./dist/sounds/tick.js"
+    },
+    "./sounds/pop": {
+      "types": "./dist/sounds/pop.d.ts",
+      "import": "./dist/sounds/pop.js",
+      "default": "./dist/sounds/pop.js"
+    },
+    "./sounds/squish": {
+      "types": "./dist/sounds/squish.d.ts",
+      "import": "./dist/sounds/squish.js",
+      "default": "./dist/sounds/squish.js"
+    },
+    "./sounds/bounce": {
+      "types": "./dist/sounds/bounce.d.ts",
+      "import": "./dist/sounds/bounce.js",
+      "default": "./dist/sounds/bounce.js"
+    },
+    "./sounds/plop": {
+      "types": "./dist/sounds/plop.d.ts",
+      "import": "./dist/sounds/plop.js",
+      "default": "./dist/sounds/plop.js"
+    },
+    "./sounds/on": {
+      "types": "./dist/sounds/on.d.ts",
+      "import": "./dist/sounds/on.js",
+      "default": "./dist/sounds/on.js"
+    },
+    "./sounds/off": {
+      "types": "./dist/sounds/off.d.ts",
+      "import": "./dist/sounds/off.js",
+      "default": "./dist/sounds/off.js"
+    },
+    "./sounds/snap": {
+      "types": "./dist/sounds/snap.d.ts",
+      "import": "./dist/sounds/snap.js",
+      "default": "./dist/sounds/snap.js"
+    },
+    "./sounds/switch": {
+      "types": "./dist/sounds/switch.d.ts",
+      "import": "./dist/sounds/switch.js",
+      "default": "./dist/sounds/switch.js"
+    },
+    "./sounds/success": {
+      "types": "./dist/sounds/success.d.ts",
+      "import": "./dist/sounds/success.js",
+      "default": "./dist/sounds/success.js"
+    },
+    "./sounds/error": {
+      "types": "./dist/sounds/error.d.ts",
+      "import": "./dist/sounds/error.js",
+      "default": "./dist/sounds/error.js"
+    },
+    "./sounds/warning": {
+      "types": "./dist/sounds/warning.d.ts",
+      "import": "./dist/sounds/warning.js",
+      "default": "./dist/sounds/warning.js"
+    },
+    "./sounds/complete": {
+      "types": "./dist/sounds/complete.d.ts",
+      "import": "./dist/sounds/complete.js",
+      "default": "./dist/sounds/complete.js"
+    },
+    "./sounds/swipe": {
+      "types": "./dist/sounds/swipe.d.ts",
+      "import": "./dist/sounds/swipe.js",
+      "default": "./dist/sounds/swipe.js"
+    },
+    "./sounds/slide": {
+      "types": "./dist/sounds/slide.d.ts",
+      "import": "./dist/sounds/slide.js",
+      "default": "./dist/sounds/slide.js"
+    },
+    "./sounds/expand": {
+      "types": "./dist/sounds/expand.d.ts",
+      "import": "./dist/sounds/expand.js",
+      "default": "./dist/sounds/expand.js"
+    },
+    "./sounds/collapse": {
+      "types": "./dist/sounds/collapse.d.ts",
+      "import": "./dist/sounds/collapse.js",
+      "default": "./dist/sounds/collapse.js"
+    },
+    "./sounds/thinking": {
+      "types": "./dist/sounds/thinking.d.ts",
+      "import": "./dist/sounds/thinking.js",
+      "default": "./dist/sounds/thinking.js"
+    },
+    "./sounds/generate": {
+      "types": "./dist/sounds/generate.d.ts",
+      "import": "./dist/sounds/generate.js",
+      "default": "./dist/sounds/generate.js"
+    },
+    "./sounds/receive": {
+      "types": "./dist/sounds/receive.d.ts",
+      "import": "./dist/sounds/receive.js",
+      "default": "./dist/sounds/receive.js"
+    },
+    "./sounds/finish": {
+      "types": "./dist/sounds/finish.d.ts",
+      "import": "./dist/sounds/finish.js",
+      "default": "./dist/sounds/finish.js"
     }
   },
   "bin": {

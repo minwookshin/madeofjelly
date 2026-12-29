@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  119 animated icons and 74 React components with a little bounce.
+  293 animated icons and 102 React components with a little bounce.
 </p>
 <p align="center">
   <a href="https://madeofjelly.com">Icons</a> ·

@@ -183,6 +183,10 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
       let nodes = pigments.get(el);
       nodes || (nodes = [ el, ...el.querySelectorAll("[fill],[stroke]") ], pigments.set(el, nodes));
       for (const node of nodes) for (const key of [ "fill", "stroke" ]) {
+        if (attr === key && !node.hasAttribute(key) && inks.length) {
+          const owner = node.closest("[" + key + "]");
+          if (inks.some(r => r[0] === owner && r[1] === key)) continue;
+        }
         const raw = node.getAttribute(key) || (attr === key && node === el ? box : "");
         if (!/^#[a-f0-9]{6}$/i.test(raw) || "#ffffff" === raw.toLowerCase()) continue;
         const mid = via && 2 * clamp(k), src = mid > 1 ? via : raw, dst = mid && mid <= 1 ? via : c, f = mid ? mid > 1 ? mid - 1 : mid : clamp(k), value = "#" + [ 1, 3, 5 ].map(j => {
@@ -285,7 +289,9 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
       if (!inspect || !paintParts.includes(p) || ![ start, end ].every(c => /^#[a-f0-9]{6}$/i.test(c))) return;
       const {node: node, key: key, raw: raw} = p, alpha = 9 === raw.length ? raw.slice(7) : "", record = inks.find(r => r[0] === node && r[1] === key);
       record ? (record[2] = start, record[3] = end) : inks.push([ node, key, start, end, alpha ]), 
-      p.start = start, p.end = end, node.setAttribute(key, blend(start, end, lastAmount) + alpha);
+      p.start = start, p.end = end;
+      for (const [child, attr, original] of restoreFrame) attr === key && null == original && node.contains(child) && child.parentElement?.closest("[" + key + "]") === node && child.removeAttribute(key);
+      node.setAttribute(key, blend(start, end, lastAmount) + alpha);
     },
     destroy() {
       cancelAnimationFrame(tick);

@@ -35,7 +35,7 @@ const sizeBox = function opticalBox(name,size){
  const r=Math.round(12000/(1+t*gain))/1000
  return [-r,-r,2*r,2*r].join(' ')
 };
-const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#977AFF\" viewBox=\"-11.905 -11.905 23.81 23.81\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><path fill=\"#977AFF\" d=\"M-7-3L-5-8Q-4-11 0-9Q4-11 5-8L7-3H9Q12-3 10 0H-10Q-12-3-9-3Z\"/></g><g opacity=\"1\"><circle cx=\"-4.95\" cy=\"5.1\" r=\"4.25\" fill=\"#977AFF\"/></g><g opacity=\"1\"><circle cx=\"4.95\" cy=\"5.1\" r=\"4.25\" fill=\"#977AFF\"/></g><g opacity=\"1\"><rect x=\"-3\" y=\"4\" width=\"6\" height=\"2\" rx=\"1\" fill=\"#977AFF\"/></g></g></svg>";
+const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#977AFF\" viewBox=\"-11.905 -11.905 23.81 23.81\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><path fill=\"#977AFF\" d=\"M-7.35-3.3L-5.85-7.8Q-5-10.7-2.25-9.75Q0-8.8 2.25-9.75Q5-10.7 5.85-7.8L7.35-3.3Z\"/><path d=\"M-9.65-1.65Q0-2.75 9.65-1.65\" stroke=\"#977AFF\" stroke-width=\"2.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g><g opacity=\"1\"><circle cx=\"-5.45\" cy=\"5.45\" r=\"3.55\" stroke=\"#977AFF\" fill=\"none\" stroke-width=\"2.75\"/></g><g opacity=\"1\"><circle cx=\"5.45\" cy=\"5.45\" r=\"3.55\" stroke=\"#977AFF\" fill=\"none\" stroke-width=\"2.75\"/></g><g opacity=\"1\"><path d=\"M-1.9 5.15Q0 3.7 1.9 5.15\" stroke=\"#977AFF\" stroke-width=\"2.05\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g></g></svg>";
 const defaultParts = undefined;
 export const JellyIncognito = forwardRef(function JellyIncognito(
   { color, endColor = color ? "same" : undefined, partColors = defaultParts, size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
@@ -146,9 +146,10 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
             const K = (d = 0) => B(d, d + .235, d + .55) - .14 * B(d + .46, d + .605, d + .795), H = (d = 0) => E(d, d + .265) - E(d + .417, d + .78), M = (i, x, y, dx = 0, dy = 0, r = 0, sx = 1, sy = sx, o = 1) => ((i, tr = "", alpha = 1) => {
               var x;
               set(paths[i], tr), x = alpha, paths[i].setAttribute("opacity", clamp(x));
-            })(i, move(dx, dy) + around(x, y, rot(r) + scale(sx, sy)), o), a = K(), b = K(.105);
-            K(.2), H(), E(.055, .76), B(.04, .33, .78), Math.PI, M(0, 0, 0, 1.2 * a, 2 * a, 7 * a), 
-            M(1, -5, 5, 0, 0, 0, 1, 1 - .84 * B(.23, .35, .47)), M(2, 5, 5, 0, 0, 0, 1 + .14 * b);
+            })(i, move(dx, dy) + around(x, y, rot(r) + scale(sx, sy)), o), a = K(), b = K(.105), wink = (K(.2), 
+            H(), E(.055, .76), B(.04, .33, .78), Math.PI, B(.24, .36, .49));
+            M(0, 0, -2, .75 * a, .93 * a, 6 * a), M(1, -5.45, 5.45, 0, 0, 0, 1, 1 - .81 * wink), 
+            M(2, 5.45, 5.45, 0, 0, 0, 1 + .1 * b), M(3, 0, 5, 0, .32 * wink);
             break;
           }
         }

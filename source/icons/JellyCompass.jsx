@@ -35,7 +35,7 @@ const sizeBox = function opticalBox(name,size){
  const r=Math.round(12000/(1+t*gain))/1000
  return [-r,-r,2*r,2*r].join(' ')
 };
-const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#48B5FF\" viewBox=\"-11.905 -11.905 23.81 23.81\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><circle cx=\"0\" cy=\"0\" r=\"10.6\" fill=\"#48B5FF\"/></g><g opacity=\"1\"><g transform=\"translate(0 0)rotate(37)scale(1)\"><path fill=\"white\" d=\"M0-8L4 0H-4Z\"/><path fill=\"#FF4769\" d=\"M0 8L4 0H-4Z\"/></g></g></g></svg>";
+const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#48B5FF\" viewBox=\"-11.905 -11.905 23.81 23.81\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><circle cx=\"0\" cy=\"0\" r=\"10.6\" fill=\"#48B5FF\"/></g><g opacity=\"1\"><g transform=\"translate(0 0)rotate(39)scale(1)\"><path fill=\"white\" d=\"M-3.85 0Q-3.85-.8-3.4-1.6L-1-6.6Q0-8.4 1-6.6L3.4-1.6Q3.85-.8 3.85 0Z\"/><path fill=\"#FF4769\" d=\"M-3.85 0Q-3.85.8-3.4 1.6L-1 6.6Q0 8.4 1 6.6L3.4 1.6Q3.85.8 3.85 0Z\"/><circle cx=\"0\" cy=\"0\" r=\"1.3\" fill=\"#48B5FF\"/></g></g><g opacity=\"1\"><circle cx=\"0\" cy=\"-9.05\" r=\"0.78\" fill=\"white\"/><circle cx=\"0\" cy=\"9.05\" r=\"0.78\" fill=\"white\"/><circle cx=\"-9.05\" cy=\"0\" r=\"0.78\" fill=\"white\"/><circle cx=\"9.05\" cy=\"0\" r=\"0.78\" fill=\"white\"/></g></g></svg>";
 const defaultParts = undefined;
 export const JellyCompass = forwardRef(function JellyCompass(
   { color, endColor = color ? "same" : undefined, partColors = defaultParts, size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref

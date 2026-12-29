@@ -35,7 +35,7 @@ const sizeBox = function opticalBox(name,size){
  const r=Math.round(12000/(1+t*gain))/1000
  return [-r,-r,2*r,2*r].join(' ')
 };
-const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#22CA91\" viewBox=\"-11.905 -11.905 23.81 23.81\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><rect x=\"-10\" y=\"-8.3\" width=\"18\" height=\"3.2\" rx=\"1.6\" fill=\"#22CA91\"/></g><g opacity=\"1\"><rect x=\"-10\" y=\"-1.6\" width=\"14\" height=\"3.2\" rx=\"1.6\" fill=\"#22CA91\"/></g><g opacity=\"1\"><rect x=\"-10\" y=\"5.1\" width=\"10\" height=\"3.2\" rx=\"1.6\" fill=\"#22CA91\"/></g><g opacity=\"1\"><rect x=\"3.7\" y=\"3.65\" width=\"2.6\" height=\"6\" rx=\"1.3\" fill=\"#22CA91\"/></g></g></svg>";
+const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#22CA91\" viewBox=\"-11.905 -11.905 23.81 23.81\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><rect x=\"-10\" y=\"-6.449999999999999\" width=\"20\" height=\"3.7\" rx=\"1.85\" fill=\"#22CA91\"/></g><g opacity=\"1\"><rect x=\"-10\" y=\"1.4499999999999997\" width=\"6\" height=\"3.7\" rx=\"1.85\" fill=\"#22CA91\"/></g><g opacity=\"1\"><rect x=\"-2.4\" y=\"1.4499999999999997\" width=\"6\" height=\"3.7\" rx=\"1.85\" fill=\"#22CA91\"/></g><g opacity=\"1\"><rect x=\"5.875\" y=\"-0.7\" width=\"2.65\" height=\"8\" rx=\"1.325\" fill=\"#22CA91\"/></g></g></svg>";
 const defaultParts = undefined;
 export const JellyStream = forwardRef(function JellyStream(
   { color, endColor = color ? "same" : undefined, partColors = defaultParts, size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
@@ -146,13 +146,10 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
             const K = (d = 0) => B(d, d + .235, d + .55) - .14 * B(d + .46, d + .605, d + .795), H = (d = 0) => E(d, d + .265) - E(d + .417, d + .78), M = (i, x, y, dx = 0, dy = 0, r = 0, sx = 1, sy = sx, o = 1) => ((i, tr = "", alpha = 1) => {
               var x;
               set(paths[i], tr), x = alpha, paths[i].setAttribute("opacity", clamp(x));
-            })(i, move(dx, dy) + around(x, y, rot(r) + scale(sx, sy)), o);
-            K(), K(.105), K(.2), H(), E(.055, .76), B(.04, .33, .78), Math.PI;
-            for (let i = 0; i < 3; i++) {
-              const z = H(.075 * i);
-              M(i, -10, 0, 0, 0, 0, 1 + [ -.36, .17, .54 ][i] * z, 1);
-            }
-            M(3, 5, 6, 5.4 * H(.15), 0, 0, 1, 1, 1 - .85 * B(.42, .51, .6));
+            })(i, move(dx, dy) + around(x, y, rot(r) + scale(sx, sy)), o), a = K(), b = K(.105), c = K(.2);
+            H(), E(.055, .76), B(.04, .33, .78), Math.PI, M(0, -10, 0, 0, 0, 0, 1 - .26 * a, 1), 
+            M(1, -10, 0, 0, 0, 0, 1 + .2 * b, 1), M(2, -2.4, 0, 1.2 * b, 0, 0, 1 + .22 * c, 1), 
+            M(3, 7.2, 3.3, 1.2 * b + 1.32 * c, 0, 0, 1, 1 + .16 * b, 1 - .8 * B(.55, .64, .74));
             break;
           }
         }

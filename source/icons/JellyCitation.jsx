@@ -35,7 +35,7 @@ const sizeBox = function opticalBox(name,size){
  const r=Math.round(12000/(1+t*gain))/1000
  return [-r,-r,2*r,2*r].join(' ')
 };
-const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#339CFF\" viewBox=\"-11.905 -11.905 23.81 23.81\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><path d=\"M-5-9H-9V9H-5M5-9H9V9H5\" stroke=\"#339CFF\" stroke-width=\"2.94\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g><g opacity=\"1\"><path d=\"M-2-3L.5-5V5\" stroke=\"#339CFF\" stroke-width=\"2.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g></g></svg>";
+const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#339CFF\" viewBox=\"-11.905 -11.905 23.81 23.81\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><path d=\"M-5.6-8.9Q-9.2-8.9-9.2-5.2V5.2Q-9.2 8.9-5.6 8.9M5.6-8.9Q9.2-8.9 9.2-5.2V5.2Q9.2 8.9 5.6 8.9\" stroke=\"#339CFF\" stroke-width=\"2.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g><g opacity=\"1\"><path d=\"M-2.55-2.65L.15-4.65Q1-5.2 1-4.1V4.85\" stroke=\"#339CFF\" stroke-width=\"3.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g></g></svg>";
 const defaultParts = undefined;
 export const JellyCitation = forwardRef(function JellyCitation(
   { color, endColor = color ? "same" : undefined, partColors = defaultParts, size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
@@ -147,8 +147,8 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
               var x;
               set(paths[i], tr), x = alpha, paths[i].setAttribute("opacity", clamp(x));
             })(i, move(dx, dy) + around(x, y, rot(r) + scale(sx, sy)), o), a = K(), b = K(.105);
-            K(.2), H(), E(.055, .76), B(.04, .33, .78), Math.PI, M(0, 0, 0, 0, 0, 0, 1 + .1 * a, 1 - .14 * a), 
-            M(1, 0, 4, 0, -1 * b, -7 * b, 1 + .38 * b, 1 + .22 * b);
+            K(.2), H(), E(.055, .76), B(.04, .33, .78), Math.PI, M(0, 0, 0, 0, 0, 0, 1 + .08 * a, 1 - .16 * a + .06 * b), 
+            M(1, 0, 0, 0, .8 * a - 1.6 * b, -6 * b, 1 + .18 * b, 1 - .18 * a + .28 * b);
             break;
           }
         }

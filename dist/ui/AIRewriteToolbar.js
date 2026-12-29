@@ -63,14 +63,17 @@ function AIRewriteToolbar({
 .juAIRewriteToolbar.stackJ{flex-direction:column;align-items:stretch}
 .juAIRewriteToolbar .popJ{animation:AIRewriteToolbarpop .46s both}
 @keyframes AIRewriteToolbarpop{0%{opacity:0;filter:blur(3px);scale:.89 .72;translate:0 5px}45%{opacity:1;filter:none;scale:1.025 1.065;translate:0 -1px}73%{scale:.99 .985}100%{scale:1;translate:0}}
-.juAIRewriteToolbar .popJ{padding:6px 3px;overflow-wrap:anywhere}.juAIRewriteToolbar button{font-size:13px;padding:0 7px}.juAIRewriteToolbar .jr{flex-wrap:wrap;gap:4px;justify-content:space-between}
-.juAIRewriteToolbar button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.juAIRewriteToolbar button:active:not(:disabled){scale:.95 .89;transition-duration:.085s}
-.juAIRewriteToolbar button:disabled{scale:1}
-.juAIRewriteToolbar button.darkJ:hover{background:color-mix(in srgb,var(--inkJ) 88%,var(--paperJ))}
-.juAIRewriteToolbar button.softJ:hover{background:color-mix(in srgb,var(--inkJ) 11%,transparent)}
-.juAIRewriteToolbar .jr>svg,.juAIRewriteToolbar button>svg{flex-shrink:0}
-.juAIRewriteToolbar button{gap:5px;white-space:nowrap}.juAIRewriteToolbar .jr{gap:6px}.juAIRewriteToolbar .popJ{min-height:32px}.juAIRewriteToolbar button.roundJ{padding:0}
+
+.juAIRewriteToolbar{padding:14px 12px 12px;container-type:inline-size}
+.juAIRewriteToolbar .popJ{padding:4px 5px;min-height:30px;overflow-wrap:anywhere}
+.juAIRewriteToolbar .jr{gap:6px}
+.juAIRewriteToolbar button{gap:6px;font-size:13px;white-space:nowrap;min-height:36px}
+.juAIRewriteToolbar .softJ{padding:0 13px 0 10px}
+.juAIRewriteToolbar .softJ:hover{background:color-mix(in srgb,var(--inkJ) 10%,transparent)}
+.juAIRewriteToolbar button.roundJ{padding:0;margin-left:auto}
+@container(max-width:230px){.juAIRewriteToolbar .softJ{padding-inline:7px 9px;gap:4px}}
+@container(max-width:208px){.juAIRewriteToolbar .jr{flex-wrap:wrap}.juAIRewriteToolbar button.roundJ{margin-left:0}}
+
 @media(prefers-reduced-motion:reduce){.juAIRewriteToolbar,.juAIRewriteToolbar *,.juAIRewriteToolbar *::after,.juAIRewriteToolbar *::before{transition:none!important;animation:none!important}}` }),
     /* @__PURE__ */ jsx("div", { className: "popJ", "aria-live": "polite", children: busy ? "Rewriting\u2026" : error ? "Couldn\u2019t rewrite. Try again." : text }, text),
     /* @__PURE__ */ jsxs("div", { className: "jr", children: [
@@ -82,7 +85,7 @@ function AIRewriteToolbar({
           disabled: busy,
           onClick: () => run(i, x),
           children: [
-            i ? /* @__PURE__ */ jsx(JellyReply, { size: 17 }) : /* @__PURE__ */ jsx(JellyEdit, { size: 17 }),
+            i ? /* @__PURE__ */ jsx(JellyReply, { size: 18 }) : /* @__PURE__ */ jsx(JellyEdit, { size: 18 }),
             x
           ]
         },

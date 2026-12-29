@@ -77,15 +77,19 @@ export function MultiSelect({
 .juMultiSelect.stackJ{flex-direction:column;align-items:stretch}
 .juMultiSelect .popJ{animation:MultiSelectpop .46s both}
 @keyframes MultiSelectpop{0%{opacity:0;filter:blur(3px);scale:.89 .72;translate:0 5px}45%{opacity:1;filter:none;scale:1.025 1.065;translate:0 -1px}73%{scale:.99 .985}100%{scale:1;translate:0}}
-.juMultiSelect{padding:6px}.juMultiSelect>div,.juMultiSelect button{width:100%;text-align:left;justify-content:space-between}.juMultiSelect .popJ button{font-size:13px;min-height:33px}.juMultiSelect .popJ{transform-origin:top}
+.juMultiSelect{padding:6px}.juMultiSelect>div,.juMultiSelect button{width:100%;text-align:left;justify-content:space-between}.juMultiSelect .teamList button{font-size:13px;min-height:33px}.juMultiSelect .popJ{transform-origin:top}
 .juMultiSelect button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .juMultiSelect button:active:not(:disabled){scale:.95 .89;transition-duration:.085s}
 .juMultiSelect button:disabled{scale:1}
 .juMultiSelect button.darkJ:hover{background:color-mix(in srgb,var(--inkJ) 88%,var(--paperJ))}
 .juMultiSelect button.softJ:hover{background:color-mix(in srgb,var(--inkJ) 11%,transparent)}
 .juMultiSelect .jr>svg,.juMultiSelect button>svg{flex-shrink:0}
-.juMultiSelect button{padding-inline:12px;gap:9px}.juMultiSelect .popJ button{border-radius:16px;min-height:32px}.juMultiSelect button[aria-pressed=true]{color:#109c73}.juMultiSelect button span.popJ{display:grid}.juMultiSelect button[aria-expanded]>*:last-child{transition:rotate .39s var(--give)}.juMultiSelect button[aria-expanded=true]>*:last-child{rotate:180deg}
-.juMultiSelect>div{min-width:0}.juMultiSelect .popJ button{overflow-wrap:anywhere}.juMultiSelect div.popJ{max-height:min(44vh,240px);overflow:auto;overscroll-behavior:contain}
+.juMultiSelect button{padding-inline:12px;gap:9px}.juMultiSelect .teamList button{border-radius:16px;min-height:32px}.juMultiSelect button[aria-pressed=true]{color:#109c73}.juMultiSelect button span.popJ{display:grid}.juMultiSelect button[aria-expanded]>*:last-child{transition:rotate .39s var(--give)}.juMultiSelect button[aria-expanded=true]>*:last-child{rotate:180deg}
+.juMultiSelect>div{min-width:0}.juMultiSelect .teamList button{overflow-wrap:anywhere}.juMultiSelect .teamList{min-height:0;max-height:min(44vh,240px);overflow:auto;overscroll-behavior:contain}
+.juMultiSelect .teamFold{display:grid;grid-template-rows:0fr;opacity:0;transform-origin:top;transform:translateY(-4px) scale(.98,.94);transition:grid-template-rows .3s cubic-bezier(.35,0,.22,1),opacity .18s ease,transform .28s ease}
+.juMultiSelect .teamFold[aria-hidden=true]{pointer-events:none}
+.juMultiSelect .teamFold[aria-hidden=true] .teamList{overflow:hidden}
+.juMultiSelect .teamFold[aria-hidden=false]{grid-template-rows:1fr;opacity:1;transform:none;transition:grid-template-rows .46s cubic-bezier(.22,1.12,.33,1),opacity .24s ease,transform .46s var(--give)}
 @media(prefers-reduced-motion:reduce){.juMultiSelect,.juMultiSelect *,.juMultiSelect *::after,.juMultiSelect *::before{transition:none!important;animation:none!important}}`}</style>
       <div
         onBlur={(e) => {
@@ -125,7 +129,10 @@ export function MultiSelect({
           type="button"
           aria-expanded={open}
           ref={trigger}
-          onClick={() => toggle(!open)}
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            toggle(!open);
+          }}
         >
           <JellyUsers size={22} />
           <span className="growJ">
@@ -133,13 +140,16 @@ export function MultiSelect({
           </span>
           <JellyChevron trigger="manual" size={16} />
         </button>
-        {open && (
-          <div className="popJ">
+        <div className="teamFold" aria-hidden={!open}>
+          <div className="teamList" onMouseDown={(event) => {
+              if ((event.target as Element).closest("button")) event.preventDefault();
+            }}>
             {Array.from(new Set(options)).map((x) => {
               const checked = selected.includes(x);
               return (
                 <button
                   type="button"
+                  disabled={!open}
                   aria-pressed={checked}
                   key={x}
                   onClick={() =>
@@ -161,13 +171,13 @@ export function MultiSelect({
             })}
             <button
               type="button"
-              disabled={!selected.length}
+              disabled={!open || !selected.length}
               onClick={() => emit([])}
             >
               Clear all
             </button>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

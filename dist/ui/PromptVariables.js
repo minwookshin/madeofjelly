@@ -25,11 +25,32 @@ SOFTWARE.
 "use client";
 import { jsx, jsxs } from "react/jsx-runtime";
 import * as React from "react";
-import { JellyPrompt } from "madeofjelly";
+import { JellyPrompt, JellyCheck } from "madeofjelly";
 function PromptVariables({
   onChange
 }) {
-  const [v, set] = React.useState(["feedback", "bullets"]);
+  const [values, set] = React.useState([0, 0]);
+  const options = [
+    ["feedback", "notes", "the call"],
+    ["bullets", "a table", "a memo"]
+  ];
+  function field(i) {
+    return /* @__PURE__ */ jsx(
+      Choice,
+      {
+        label: i ? "Format" : "Input",
+        options: options[i],
+        index: values[i],
+        change: (value) => {
+          const next = values.map((v, j) => j === i ? value : v);
+          set(next);
+          onChange?.(
+            "Summarize " + options[0][next[0]] + " as " + options[1][next[1]]
+          );
+        }
+      }
+    );
+  }
   return /* @__PURE__ */ jsxs("div", { className: "juPromptVariables stackJ", children: [
     /* @__PURE__ */ jsx("style", { children: `
 .juPromptVariables{--paperJ:var(--jelly-fill,#fff);--inkJ:var(--jelly-ink,#1b1b21);--fog:color-mix(in srgb,var(--inkJ) 6%,transparent);--give:cubic-bezier(.22,1.56,.35,1);position:relative;color:var(--inkJ);background:var(--paperJ);display:flex;align-items:center;gap:8px;max-width:100%;width:264px;border-radius:24px;padding:14px;font:620 14px/1.36 DM,system-ui,sans-serif;letter-spacing:-.023em;text-align:left;isolation:isolate}
@@ -49,44 +70,170 @@ function PromptVariables({
 .juPromptVariables.stackJ{flex-direction:column;align-items:stretch}
 .juPromptVariables .popJ{animation:PromptVariablespop .46s both}
 @keyframes PromptVariablespop{0%{opacity:0;filter:blur(3px);scale:.89 .72;translate:0 5px}45%{opacity:1;filter:none;scale:1.025 1.065;translate:0 -1px}73%{scale:.99 .985}100%{scale:1;translate:0}}
-.juPromptVariables label{background:#977aff22;color:#845be8;padding:4px 9px;position:relative;border-radius:15px;white-space:nowrap}.juPromptVariables label:last-of-type{background:#22ca9126;color:#12956b}.juPromptVariables select{position:absolute;width:100%;height:100%;inset:0;opacity:0;cursor:pointer}.juPromptVariables label:focus-within{outline:2px solid currentColor}.juPromptVariables label span{display:inline-block}.juPromptVariables .sentence{line-height:2.5;text-wrap:balance}
-.juPromptVariables button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.juPromptVariables button:active:not(:disabled){scale:.95 .89;transition-duration:.085s}
-.juPromptVariables button:disabled{scale:1}
-.juPromptVariables button.darkJ:hover{background:color-mix(in srgb,var(--inkJ) 88%,var(--paperJ))}
-.juPromptVariables button.softJ:hover{background:color-mix(in srgb,var(--inkJ) 11%,transparent)}
-.juPromptVariables .jr>svg,.juPromptVariables button>svg{flex-shrink:0}
-.juPromptVariables label{display:inline-block;line-height:1.36;transition:transform .38s var(--give)}.juPromptVariables label:hover{transform:translateY(-2px) rotate(-2deg)}.juPromptVariables label:active{transform:scale(.95,.86)}.juPromptVariables .sentence{line-height:2.45;font-size:13.5px}
+
+.juPromptVariables .pick{position:relative;min-width:0}
+.juPromptVariables .pick [role=listbox]{position:absolute;top:calc(100% + 7px);z-index:20;display:grid;gap:2px;padding:5px;background:white;color:#1b1b20;border-radius:20px;box-shadow:0 10px 36px #16142515,0 2px 8px #1515220a,inset 0 0 0 1px #1919260a;max-height:min(236px,44dvh);overflow:auto;overscroll-behavior:contain;transform-origin:50% 0}
+.juPromptVariables .pick[data-up=true] [role=listbox]{top:auto;bottom:calc(100% + 7px);transform-origin:50% 100%}
+.juPromptVariables .pick [role=option]{width:100%;gap:9px;font-size:14px;text-align:left;justify-content:flex-start;padding:0 10px;border-radius:15px}
+.juPromptVariables .pick [role=option]:is(:hover,:focus-visible){background:#f3f3f6}
+.juPromptVariables .pick [role=option]:active{scale:.965 .92}
+.juPromptVariables .pick [role=option] .mark{margin-left:auto;display:grid;flex:none}
+.juPromptVariables .pick .symbol{display:grid;flex:none}
+.juPromptVariables .pick .caret{display:grid;transition:rotate .38s var(--give)}
+.juPromptVariables .pick [aria-expanded=true] .caret{rotate:180deg}
+
+.juPromptVariables{width:282px;container-type:inline-size}
+.juPromptVariables .sentence{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13.5px}
+.juPromptVariables .token{padding:0 8px;min-height:29px;font-size:inherit;background:#977aff22;color:#8154db;white-space:nowrap}
+.juPromptVariables .formatJ{display:inline-flex;align-items:center;gap:5px}
+.juPromptVariables .formatJ .token{color:#07855d;background:#22ca9126}
+.juPromptVariables .token:hover{background:#977aff36}
+.juPromptVariables .formatJ .token:hover{background:#22ca9138}
+.juPromptVariables .pick [role=listbox]{left:calc(50% - 69.5px);width:139px}
+.juPromptVariables .formatJ .pick [role=listbox]{left:auto;right:-7px;translate:none}
+.juPromptVariables .pick [role=option]{min-height:34px;font-size:13px}
+@container(max-width:237px){.juPromptVariables .sentence{gap:4px;font-size:13px}.juPromptVariables .token{padding-inline:6px}}
+
 @media(prefers-reduced-motion:reduce){.juPromptVariables,.juPromptVariables *,.juPromptVariables *::after,.juPromptVariables *::before{transition:none!important;animation:none!important}}` }),
     /* @__PURE__ */ jsxs("div", { className: "jr", children: [
       /* @__PURE__ */ jsx(JellyPrompt, { size: 22 }),
       "Prompt"
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "sentence", children: [
-      "Summarize",
-      " ",
-      v.map((x, i) => /* @__PURE__ */ jsxs(React.Fragment, { children: [
-        i ? " as " : "",
-        /* @__PURE__ */ jsxs("label", { children: [
-          /* @__PURE__ */ jsx("span", { className: "popJ", children: x }, x),
-          /* @__PURE__ */ jsx(
-            "select",
-            {
-              "aria-label": i ? "Format" : "Input",
-              value: x,
-              onChange: (e) => {
-                const next = v.map((s, j) => i === j ? e.target.value : s);
-                set(next);
-                onChange?.("Summarize " + next[0] + " as " + next[1]);
-              },
-              children: (i ? ["bullets", "a table", "a memo"] : ["feedback", "notes", "the call"]).map((o) => /* @__PURE__ */ jsx("option", { children: o }, o))
-            }
-          )
-        ] })
-      ] }, i)),
-      "."
+      "Summarize ",
+      field(0),
+      /* @__PURE__ */ jsxs("span", { className: "formatJ", children: [
+        "as ",
+        field(1)
+      ] })
     ] })
   ] });
+}
+function Choice({
+  label,
+  options,
+  index,
+  change,
+  icon
+}) {
+  const id = React.useId();
+  const trigger = React.useRef(null);
+  const host = React.useRef(null);
+  const [open, show] = React.useState(false), [up, flip] = React.useState(false);
+  function focusOption(i) {
+    host.current?.querySelectorAll("[role=option]")[i]?.focus();
+  }
+  function expand(target) {
+    const box = trigger.current.getBoundingClientRect();
+    flip(
+      window.innerHeight - box.bottom < Math.min(options.length * 43 + 20, 252) && box.top > window.innerHeight - box.bottom
+    );
+    show(true);
+    if (target !== void 0) requestAnimationFrame(() => focusOption(target));
+  }
+  function close() {
+    show(false);
+    trigger.current?.focus({ preventScroll: true });
+  }
+  React.useEffect(() => {
+    if (!open) return;
+    const outside = (e) => {
+      if (!host.current?.contains(e.target)) show(false);
+    };
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("focusin", outside, true);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("focusin", outside, true);
+    };
+  }, [open]);
+  React.useEffect(() => {
+    host.current?.querySelectorAll("button").forEach((el) => el.removeAttribute("aria-pressed"));
+  });
+  return /* @__PURE__ */ jsxs(
+    "span",
+    {
+      className: "pick",
+      "data-up": up,
+      ref: host,
+      onKeyDown: (e) => {
+        if (e.key === "Escape" && open) {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+          return;
+        }
+        if (e.key === "Tab" && open) {
+          show(false);
+          trigger.current?.focus({ preventScroll: true });
+          return;
+        }
+        const count = options.length;
+        if (!count || e.altKey || e.ctrlKey || e.metaKey) return;
+        const buttons = Array.from(
+          e.currentTarget.querySelectorAll("[role=option]")
+        );
+        const at = buttons.indexOf(e.target);
+        let next = -1;
+        if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = count - 1;
+        else if (e.key === "ArrowDown" || e.key === "ArrowUp")
+          next = at < 0 ? e.key === "ArrowDown" ? 0 : count - 1 : (at + (e.key === "ArrowDown" ? 1 : -1) + count) % count;
+        else if (e.key.length === 1 && e.key !== " ")
+          next = options.findIndex(
+            (s) => s.toLowerCase().startsWith(e.key.toLowerCase())
+          );
+        if (next >= 0) {
+          e.preventDefault();
+          if (open) focusOption(next);
+          else expand(next);
+        }
+      },
+      children: [
+        /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            ref: trigger,
+            className: icon ? "teamTrigger" : "token",
+            "aria-label": icon ? void 0 : label + ", " + options[index],
+            "aria-expanded": open,
+            "aria-haspopup": "listbox",
+            "aria-controls": open ? id : void 0,
+            disabled: !options.length,
+            onClick: (e) => {
+              e.currentTarget.focus({ preventScroll: true });
+              if (open) show(false);
+              else expand(e.detail ? void 0 : index);
+            },
+            children: [
+              icon && /* @__PURE__ */ jsx("span", { className: "symbol popJ", children: icon(index) }, index),
+              /* @__PURE__ */ jsx("span", { className: icon ? "growJ" : "popJ", children: options[index] ?? "Choose team" }, "label" + index)
+            ]
+          }
+        ),
+        open && /* @__PURE__ */ jsx("span", { role: "listbox", className: "popJ", "aria-label": label, id, children: options.map((o, i) => /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            role: "option",
+            tabIndex: -1,
+            "aria-selected": index === i,
+            onClick: () => {
+              close();
+              change(i);
+            },
+            children: [
+              icon && /* @__PURE__ */ jsx("span", { className: "symbol", children: icon(i) }),
+              /* @__PURE__ */ jsx("span", { className: "growJ", children: o }),
+              i === index && /* @__PURE__ */ jsx("span", { className: "mark", children: /* @__PURE__ */ jsx(JellyCheck, { trigger: "manual", size: 18 }) })
+            ]
+          },
+          i
+        )) })
+      ]
+    }
+  );
 }
 export {
   PromptVariables

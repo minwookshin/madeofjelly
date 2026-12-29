@@ -24,14 +24,33 @@ SOFTWARE.
 */
 "use client";
 import * as React from "react";
-import { JellyPrompt } from "madeofjelly";
+import { JellyPrompt, JellyCheck } from "madeofjelly";
 export function PromptVariables({
   onChange,
 }: {
   onChange?: (prompt: string) => void;
 }) {
-  const [v, set] = React.useState(["feedback", "bullets"]);
-
+  const [values, set] = React.useState([0, 0]);
+  const options = [
+    ["feedback", "notes", "the call"],
+    ["bullets", "a table", "a memo"],
+  ];
+  function field(i: number) {
+    return (
+      <Choice
+        label={i ? "Format" : "Input"}
+        options={options[i]}
+        index={values[i]}
+        change={(value) => {
+          const next = values.map((v, j) => (j === i ? value : v));
+          set(next);
+          onChange?.(
+            "Summarize " + options[0][next[0]] + " as " + options[1][next[1]],
+          );
+        }}
+      />
+    );
+  }
   return (
     <div className="juPromptVariables stackJ">
       <style>{`
@@ -52,49 +71,189 @@ export function PromptVariables({
 .juPromptVariables.stackJ{flex-direction:column;align-items:stretch}
 .juPromptVariables .popJ{animation:PromptVariablespop .46s both}
 @keyframes PromptVariablespop{0%{opacity:0;filter:blur(3px);scale:.89 .72;translate:0 5px}45%{opacity:1;filter:none;scale:1.025 1.065;translate:0 -1px}73%{scale:.99 .985}100%{scale:1;translate:0}}
-.juPromptVariables label{background:#977aff22;color:#845be8;padding:4px 9px;position:relative;border-radius:15px;white-space:nowrap}.juPromptVariables label:last-of-type{background:#22ca9126;color:#12956b}.juPromptVariables select{position:absolute;width:100%;height:100%;inset:0;opacity:0;cursor:pointer}.juPromptVariables label:focus-within{outline:2px solid currentColor}.juPromptVariables label span{display:inline-block}.juPromptVariables .sentence{line-height:2.5;text-wrap:balance}
-.juPromptVariables button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.juPromptVariables button:active:not(:disabled){scale:.95 .89;transition-duration:.085s}
-.juPromptVariables button:disabled{scale:1}
-.juPromptVariables button.darkJ:hover{background:color-mix(in srgb,var(--inkJ) 88%,var(--paperJ))}
-.juPromptVariables button.softJ:hover{background:color-mix(in srgb,var(--inkJ) 11%,transparent)}
-.juPromptVariables .jr>svg,.juPromptVariables button>svg{flex-shrink:0}
-.juPromptVariables label{display:inline-block;line-height:1.36;transition:transform .38s var(--give)}.juPromptVariables label:hover{transform:translateY(-2px) rotate(-2deg)}.juPromptVariables label:active{transform:scale(.95,.86)}.juPromptVariables .sentence{line-height:2.45;font-size:13.5px}
+
+.juPromptVariables .pick{position:relative;min-width:0}
+.juPromptVariables .pick [role=listbox]{position:absolute;top:calc(100% + 7px);z-index:20;display:grid;gap:2px;padding:5px;background:white;color:#1b1b20;border-radius:20px;box-shadow:0 10px 36px #16142515,0 2px 8px #1515220a,inset 0 0 0 1px #1919260a;max-height:min(236px,44dvh);overflow:auto;overscroll-behavior:contain;transform-origin:50% 0}
+.juPromptVariables .pick[data-up=true] [role=listbox]{top:auto;bottom:calc(100% + 7px);transform-origin:50% 100%}
+.juPromptVariables .pick [role=option]{width:100%;gap:9px;font-size:14px;text-align:left;justify-content:flex-start;padding:0 10px;border-radius:15px}
+.juPromptVariables .pick [role=option]:is(:hover,:focus-visible){background:#f3f3f6}
+.juPromptVariables .pick [role=option]:active{scale:.965 .92}
+.juPromptVariables .pick [role=option] .mark{margin-left:auto;display:grid;flex:none}
+.juPromptVariables .pick .symbol{display:grid;flex:none}
+.juPromptVariables .pick .caret{display:grid;transition:rotate .38s var(--give)}
+.juPromptVariables .pick [aria-expanded=true] .caret{rotate:180deg}
+
+.juPromptVariables{width:282px;container-type:inline-size}
+.juPromptVariables .sentence{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13.5px}
+.juPromptVariables .token{padding:0 8px;min-height:29px;font-size:inherit;background:#977aff22;color:#8154db;white-space:nowrap}
+.juPromptVariables .formatJ{display:inline-flex;align-items:center;gap:5px}
+.juPromptVariables .formatJ .token{color:#07855d;background:#22ca9126}
+.juPromptVariables .token:hover{background:#977aff36}
+.juPromptVariables .formatJ .token:hover{background:#22ca9138}
+.juPromptVariables .pick [role=listbox]{left:calc(50% - 69.5px);width:139px}
+.juPromptVariables .formatJ .pick [role=listbox]{left:auto;right:-7px;translate:none}
+.juPromptVariables .pick [role=option]{min-height:34px;font-size:13px}
+@container(max-width:237px){.juPromptVariables .sentence{gap:4px;font-size:13px}.juPromptVariables .token{padding-inline:6px}}
+
 @media(prefers-reduced-motion:reduce){.juPromptVariables,.juPromptVariables *,.juPromptVariables *::after,.juPromptVariables *::before{transition:none!important;animation:none!important}}`}</style>
       <div className="jr">
         <JellyPrompt size={22} />
         Prompt
       </div>
       <div className="sentence">
-        Summarize{" "}
-        {v.map((x, i) => (
-          <React.Fragment key={i}>
-            {i ? " as " : ""}
-            <label>
-              <span key={x} className="popJ">
-                {x}
-              </span>
-              <select
-                aria-label={i ? "Format" : "Input"}
-                value={x}
-                onChange={(e) => {
-                  const next = v.map((s, j) => (i === j ? e.target.value : s));
-                  set(next);
-                  onChange?.("Summarize " + next[0] + " as " + next[1]);
-                }}
-              >
-                {(i
-                  ? ["bullets", "a table", "a memo"]
-                  : ["feedback", "notes", "the call"]
-                ).map((o) => (
-                  <option key={o}>{o}</option>
-                ))}
-              </select>
-            </label>
-          </React.Fragment>
-        ))}
-        .
+        Summarize {field(0)}
+        <span className="formatJ">as {field(1)}</span>
       </div>
     </div>
+  );
+}
+function Choice({
+  label,
+  options,
+  index,
+  change,
+  icon,
+}: {
+  label: string;
+  options: string[];
+  index: number;
+  change: (i: number) => void;
+  icon?: (i: number) => React.ReactNode;
+}) {
+  const id = React.useId();
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const host = React.useRef<HTMLSpanElement>(null);
+  const [open, show] = React.useState(false),
+    [up, flip] = React.useState(false);
+  function focusOption(i: number) {
+    host.current
+      ?.querySelectorAll<HTMLButtonElement>("[role=option]")
+      [i]?.focus();
+  }
+  function expand(target?: number) {
+    const box = trigger.current!.getBoundingClientRect();
+    flip(
+      window.innerHeight - box.bottom <
+        Math.min(options.length * 43 + 20, 252) &&
+        box.top > window.innerHeight - box.bottom,
+    );
+    show(true);
+    if (target !== undefined) requestAnimationFrame(() => focusOption(target));
+  }
+  function close() {
+    show(false);
+    trigger.current?.focus({ preventScroll: true });
+  }
+  React.useEffect(() => {
+    if (!open) return;
+    const outside = (e: Event) => {
+      if (!host.current?.contains(e.target as Node)) show(false);
+    };
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("focusin", outside, true);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("focusin", outside, true);
+    };
+  }, [open]);
+  React.useEffect(() => {
+    host.current
+      ?.querySelectorAll("button")
+      .forEach((el) => el.removeAttribute("aria-pressed"));
+  });
+  return (
+    <span
+      className="pick"
+      data-up={up}
+      ref={host}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+          return;
+        }
+        if (e.key === "Tab" && open) {
+          show(false);
+          trigger.current?.focus({ preventScroll: true });
+          return;
+        }
+        const count = options.length;
+        if (!count || e.altKey || e.ctrlKey || e.metaKey) return;
+        const buttons = Array.from(
+          e.currentTarget.querySelectorAll("[role=option]"),
+        );
+        const at = buttons.indexOf(e.target as Element);
+        let next = -1;
+        if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = count - 1;
+        else if (e.key === "ArrowDown" || e.key === "ArrowUp")
+          next =
+            at < 0
+              ? e.key === "ArrowDown"
+                ? 0
+                : count - 1
+              : (at + (e.key === "ArrowDown" ? 1 : -1) + count) % count;
+        else if (e.key.length === 1 && e.key !== " ")
+          next = options.findIndex((s) =>
+            s.toLowerCase().startsWith(e.key.toLowerCase()),
+          );
+        if (next >= 0) {
+          e.preventDefault();
+          if (open) focusOption(next);
+          else expand(next);
+        }
+      }}
+    >
+      <button
+        type="button"
+        ref={trigger}
+        className={icon ? "teamTrigger" : "token"}
+        aria-label={icon ? undefined : label + ", " + options[index]}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-controls={open ? id : undefined}
+        disabled={!options.length}
+        onClick={(e) => {
+          e.currentTarget.focus({ preventScroll: true });
+          if (open) show(false);
+          else expand(e.detail ? undefined : index);
+        }}
+      >
+        {icon && (
+          <span key={index} className="symbol popJ">
+            {icon(index)}
+          </span>
+        )}
+        <span className={icon ? "growJ" : "popJ"} key={"label" + index}>
+          {options[index] ?? "Choose team"}
+        </span>
+      </button>
+      {open && (
+        <span role="listbox" className="popJ" aria-label={label} id={id}>
+          {options.map((o, i) => (
+            <button
+              type="button"
+              key={i}
+              role="option"
+              tabIndex={-1}
+              aria-selected={index === i}
+              onClick={() => {
+                close();
+                change(i);
+              }}
+            >
+              {icon && <span className="symbol">{icon(i)}</span>}
+              <span className="growJ">{o}</span>
+              {i === index && (
+                <span className="mark">
+                  <JellyCheck trigger="manual" size={18} />
+                </span>
+              )}
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
   );
 }

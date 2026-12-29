@@ -36,27 +36,9 @@ function TeamSwitcher({
   teams = ["Jelly Studio", "Personal", "Research"],
   onChange
 }) {
-  const [chosen, set] = React.useState(null), [open, toggle] = React.useState(false);
+  const [chosen, set] = React.useState(null);
   const selected = chosen === null ? 0 : Math.max(0, teams.indexOf(chosen));
-  function icon(i) {
-    const I = [JellyWorkspace, JellyUser, JellyTools][i % 3];
-    return /* @__PURE__ */ jsx("span", { className: "popJ", children: /* @__PURE__ */ jsx(I, { size: 23 }) }, i);
-  }
-  const trigger = React.useRef(null);
-  const host = React.useRef(null);
-  React.useEffect(() => {
-    if (!open) return;
-    const doc = host.current?.ownerDocument ?? document;
-    function outside(event) {
-      if (!host.current?.contains(event.target)) toggle(false);
-    }
-    doc.addEventListener("pointerdown", outside, true);
-    return () => doc.removeEventListener("pointerdown", outside, true);
-  }, [open]);
-  React.useEffect(() => {
-    host.current?.querySelectorAll("button[aria-expanded]").forEach((el) => el.removeAttribute("aria-pressed"));
-  });
-  return /* @__PURE__ */ jsxs("div", { ref: host, className: "juTeamSwitcher", children: [
+  return /* @__PURE__ */ jsxs("div", { className: "juTeamSwitcher", children: [
     /* @__PURE__ */ jsx("style", { children: `
 .juTeamSwitcher{--paperJ:var(--jelly-fill,#fff);--inkJ:var(--jelly-ink,#1b1b21);--fog:color-mix(in srgb,var(--inkJ) 6%,transparent);--give:cubic-bezier(.22,1.56,.35,1);position:relative;color:var(--inkJ);background:var(--paperJ);display:flex;align-items:center;gap:8px;max-width:100%;width:264px;border-radius:24px;padding:14px;font:620 14px/1.36 DM,system-ui,sans-serif;letter-spacing:-.023em;text-align:left;isolation:isolate}
 .juTeamSwitcher,.juTeamSwitcher *{box-sizing:border-box}
@@ -75,79 +57,170 @@ function TeamSwitcher({
 .juTeamSwitcher.stackJ{flex-direction:column;align-items:stretch}
 .juTeamSwitcher .popJ{animation:TeamSwitcherpop .46s both}
 @keyframes TeamSwitcherpop{0%{opacity:0;filter:blur(3px);scale:.89 .72;translate:0 5px}45%{opacity:1;filter:none;scale:1.025 1.065;translate:0 -1px}73%{scale:.99 .985}100%{scale:1;translate:0}}
-.juTeamSwitcher{padding:7px}.juTeamSwitcher>div,.juTeamSwitcher button{width:100%;text-align:left}.juTeamSwitcher button{min-height:41px}.juTeamSwitcher .popJ{transform-origin:top left}.juTeamSwitcher button[aria-pressed=true]{background:var(--fog)}
-.juTeamSwitcher button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.juTeamSwitcher button:active:not(:disabled){scale:.95 .89;transition-duration:.085s}
-.juTeamSwitcher button:disabled{scale:1}
-.juTeamSwitcher button.darkJ:hover{background:color-mix(in srgb,var(--inkJ) 88%,var(--paperJ))}
-.juTeamSwitcher button.softJ:hover{background:color-mix(in srgb,var(--inkJ) 11%,transparent)}
-.juTeamSwitcher .jr>svg,.juTeamSwitcher button>svg{flex-shrink:0}
-.juTeamSwitcher button{gap:10px;padding-inline:11px}.juTeamSwitcher button[aria-expanded]>*:last-child{transition:rotate .39s var(--give)}.juTeamSwitcher button[aria-expanded=true]>*:last-child{rotate:180deg}.juTeamSwitcher .popJ button:hover{background:#977aff19}
-.juTeamSwitcher>div{min-width:0}.juTeamSwitcher .popJ button{overflow-wrap:anywhere}.juTeamSwitcher div.popJ{max-height:min(44vh,240px);overflow:auto;overscroll-behavior:contain}
+
+.juTeamSwitcher .pick{position:relative;min-width:0}
+.juTeamSwitcher .pick [role=listbox]{position:absolute;top:calc(100% + 7px);z-index:20;display:grid;gap:2px;padding:5px;background:white;color:#1b1b20;border-radius:20px;box-shadow:0 10px 36px #16142515,0 2px 8px #1515220a,inset 0 0 0 1px #1919260a;max-height:min(236px,44dvh);overflow:auto;overscroll-behavior:contain;transform-origin:50% 0}
+.juTeamSwitcher .pick[data-up=true] [role=listbox]{top:auto;bottom:calc(100% + 7px);transform-origin:50% 100%}
+.juTeamSwitcher .pick [role=option]{width:100%;gap:9px;font-size:14px;text-align:left;justify-content:flex-start;padding:0 10px;border-radius:15px}
+.juTeamSwitcher .pick [role=option]:is(:hover,:focus-visible){background:#f3f3f6}
+.juTeamSwitcher .pick [role=option]:active{scale:.965 .92}
+.juTeamSwitcher .pick [role=option] .mark{margin-left:auto;display:grid;flex:none}
+.juTeamSwitcher .pick .symbol{display:grid;flex:none}
+.juTeamSwitcher .pick .caret{display:grid;transition:rotate .38s var(--give)}
+.juTeamSwitcher .pick [aria-expanded=true] .caret{rotate:180deg}
+
+.juTeamSwitcher{padding:0;background:none;width:232px}
+.juTeamSwitcher .pick{width:100%}
+.juTeamSwitcher .teamTrigger{width:100%;padding:0 15px 0 13px;height:46px;text-align:left;gap:10px;background:var(--paperJ);border-radius:23px;box-shadow:0 2px 6px #1515290c,inset 0 0 0 1px #1c1c2607}
+.juTeamSwitcher .teamTrigger:hover{background:var(--paperJ);box-shadow:0 3px 11px #15152910,inset 0 0 0 1px #1c1c260d}
+.juTeamSwitcher .pick [role=listbox]{width:100%;left:0}
+.juTeamSwitcher .pick [role=option]{min-height:39px;padding-inline:9px}
+
 @media(prefers-reduced-motion:reduce){.juTeamSwitcher,.juTeamSwitcher *,.juTeamSwitcher *::after,.juTeamSwitcher *::before{transition:none!important;animation:none!important}}` }),
-    /* @__PURE__ */ jsxs(
-      "div",
+    /* @__PURE__ */ jsx(
+      Choice,
       {
-        onBlur: (e) => {
-          if (!e.currentTarget.contains(e.relatedTarget)) toggle(false);
+        label: "Workspaces",
+        options: teams,
+        index: selected,
+        change: (i) => {
+          set(teams[i]);
+          onChange?.(i);
         },
-        onKeyDown: (e) => {
-          if (open && ["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
-            const buttons = Array.from(
-              e.currentTarget.querySelectorAll(
-                "button:enabled"
-              )
-            ).slice(1);
-            if (!buttons.length) return;
-            e.preventDefault();
-            const from = buttons.indexOf(e.target), last = buttons.length - 1;
-            const index = e.key === "Home" ? 0 : e.key === "End" ? last : e.key === "ArrowDown" ? (from + 1) % buttons.length : from <= 0 ? last : from - 1;
-            buttons[index].focus({ preventScroll: false });
-          }
-          if (open && e.key === "Escape") {
-            e.stopPropagation();
-            toggle(false);
-            trigger.current?.focus({ preventScroll: true });
-          }
-        },
-        children: [
-          /* @__PURE__ */ jsxs(
-            "button",
-            {
-              type: "button",
-              "aria-expanded": open,
-              ref: trigger,
-              onClick: () => toggle(!open),
-              children: [
-                icon(selected),
-                /* @__PURE__ */ jsx("span", { className: "growJ", children: teams[selected] ?? "Choose team" }),
-                /* @__PURE__ */ jsx(JellyChevron, { trigger: "manual", size: 16 })
-              ]
-            }
-          ),
-          open && /* @__PURE__ */ jsx("div", { className: "popJ", children: teams.map((x, i) => /* @__PURE__ */ jsxs(
-            "button",
-            {
-              type: "button",
-              "aria-pressed": i === selected,
-              onClick: () => {
-                set(x);
-                toggle(false);
-                trigger.current?.focus({ preventScroll: true });
-                onChange?.(i);
-              },
-              children: [
-                icon(i),
-                /* @__PURE__ */ jsx("span", { className: "growJ", children: x }),
-                i === selected && /* @__PURE__ */ jsx(JellyCheck, { size: 17 })
-              ]
-            },
-            i
-          )) })
-        ]
+        icon: (i) => {
+          const Icon = [JellyWorkspace, JellyUser, JellyTools][i % 3];
+          return /* @__PURE__ */ jsx(Icon, { size: 22, trigger: "manual" });
+        }
       }
     )
   ] });
+}
+function Choice({
+  label,
+  options,
+  index,
+  change,
+  icon
+}) {
+  const id = React.useId();
+  const trigger = React.useRef(null);
+  const host = React.useRef(null);
+  const [open, show] = React.useState(false), [up, flip] = React.useState(false);
+  function focusOption(i) {
+    host.current?.querySelectorAll("[role=option]")[i]?.focus();
+  }
+  function expand(target) {
+    const box = trigger.current.getBoundingClientRect();
+    flip(
+      window.innerHeight - box.bottom < Math.min(options.length * 43 + 20, 252) && box.top > window.innerHeight - box.bottom
+    );
+    show(true);
+    if (target !== void 0) requestAnimationFrame(() => focusOption(target));
+  }
+  function close() {
+    show(false);
+    trigger.current?.focus({ preventScroll: true });
+  }
+  React.useEffect(() => {
+    if (!open) return;
+    const outside = (e) => {
+      if (!host.current?.contains(e.target)) show(false);
+    };
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("focusin", outside, true);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("focusin", outside, true);
+    };
+  }, [open]);
+  React.useEffect(() => {
+    host.current?.querySelectorAll("button").forEach((el) => el.removeAttribute("aria-pressed"));
+  });
+  return /* @__PURE__ */ jsxs(
+    "span",
+    {
+      className: "pick",
+      "data-up": up,
+      ref: host,
+      onKeyDown: (e) => {
+        if (e.key === "Escape" && open) {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+          return;
+        }
+        if (e.key === "Tab" && open) {
+          show(false);
+          trigger.current?.focus({ preventScroll: true });
+          return;
+        }
+        const count = options.length;
+        if (!count || e.altKey || e.ctrlKey || e.metaKey) return;
+        const buttons = Array.from(
+          e.currentTarget.querySelectorAll("[role=option]")
+        );
+        const at = buttons.indexOf(e.target);
+        let next = -1;
+        if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = count - 1;
+        else if (e.key === "ArrowDown" || e.key === "ArrowUp")
+          next = at < 0 ? e.key === "ArrowDown" ? 0 : count - 1 : (at + (e.key === "ArrowDown" ? 1 : -1) + count) % count;
+        else if (e.key.length === 1 && e.key !== " ")
+          next = options.findIndex(
+            (s) => s.toLowerCase().startsWith(e.key.toLowerCase())
+          );
+        if (next >= 0) {
+          e.preventDefault();
+          if (open) focusOption(next);
+          else expand(next);
+        }
+      },
+      children: [
+        /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            ref: trigger,
+            className: icon ? "teamTrigger" : "token",
+            "aria-label": icon ? void 0 : label + ", " + options[index],
+            "aria-expanded": open,
+            "aria-haspopup": "listbox",
+            "aria-controls": open ? id : void 0,
+            disabled: !options.length,
+            onClick: (e) => {
+              e.currentTarget.focus({ preventScroll: true });
+              if (open) show(false);
+              else expand(e.detail ? void 0 : index);
+            },
+            children: [
+              icon && /* @__PURE__ */ jsx("span", { className: "symbol popJ", children: icon(index) }, index),
+              /* @__PURE__ */ jsx("span", { className: icon ? "growJ" : "popJ", children: options[index] ?? "Choose team" }, "label" + index),
+              /* @__PURE__ */ jsx("span", { className: "caret", children: /* @__PURE__ */ jsx(JellyChevron, { size: 16, trigger: "manual" }) })
+            ]
+          }
+        ),
+        open && /* @__PURE__ */ jsx("span", { role: "listbox", className: "popJ", "aria-label": label, id, children: options.map((o, i) => /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            role: "option",
+            tabIndex: -1,
+            "aria-selected": index === i,
+            onClick: () => {
+              close();
+              change(i);
+            },
+            children: [
+              icon && /* @__PURE__ */ jsx("span", { className: "symbol", children: icon(i) }),
+              /* @__PURE__ */ jsx("span", { className: "growJ", children: o }),
+              i === index && /* @__PURE__ */ jsx("span", { className: "mark", children: /* @__PURE__ */ jsx(JellyCheck, { trigger: "manual", size: 18 }) })
+            ]
+          },
+          i
+        )) })
+      ]
+    }
+  );
 }
 export {
   TeamSwitcher

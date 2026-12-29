@@ -69,21 +69,25 @@ export function NotificationInbox({
 .juNotificationInbox.stackJ{flex-direction:column;align-items:stretch}
 .juNotificationInbox .popJ{animation:NotificationInboxpop .46s both}
 @keyframes NotificationInboxpop{0%{opacity:0;filter:blur(3px);scale:.89 .72;translate:0 5px}45%{opacity:1;filter:none;scale:1.025 1.065;translate:0 -1px}73%{scale:.99 .985}100%{scale:1;translate:0}}
-.juNotificationInbox .count{display:grid;place-items:center;width:23px;height:23px;background:#ff4769;color:white;border-radius:50%;font-size:12px}.juNotificationInbox .mutedJ{margin-left:auto}.juNotificationInbox .events{max-height:116px;overflow:auto}.juNotificationInbox .events button{width:100%;text-align:left;font-size:13px}.juNotificationInbox i{width:8px;height:8px;border-radius:50%;background:#339cff;transition:scale .42s var(--give)}.juNotificationInbox button[aria-pressed=true] i{scale:0}.juNotificationInbox button[aria-pressed=true]{opacity:.6}
-.juNotificationInbox button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.juNotificationInbox button:active:not(:disabled){scale:.95 .89;transition-duration:.085s}
-.juNotificationInbox button:disabled{scale:1}
-.juNotificationInbox button.darkJ:hover{background:color-mix(in srgb,var(--inkJ) 88%,var(--paperJ))}
-.juNotificationInbox button.softJ:hover{background:color-mix(in srgb,var(--inkJ) 11%,transparent)}
-.juNotificationInbox .jr>svg,.juNotificationInbox button>svg{flex-shrink:0}
-.juNotificationInbox .events button{gap:9px;transition:opacity .3s,background .22s,scale .35s var(--give)}.juNotificationInbox .events button:hover{opacity:1}.juNotificationInbox .count{flex:none}.juNotificationInbox .jr{gap:6px}
-.juNotificationInbox button{overflow-wrap:anywhere}.juNotificationInbox button>*{flex-shrink:0}
+
+.juNotificationInbox{padding:10px;gap:5px}
+.juNotificationInbox .jr{min-height:36px;padding:0 2px 0 8px;gap:7px}
+.juNotificationInbox .count{display:inline-grid;place-items:center;min-width:22px;height:22px;flex:none;font:700 12px/1 DM,system-ui;letter-spacing:0;font-variant-numeric:tabular-nums;color:white;background:#ff4769;border-radius:20px;padding-inline:5px}
+.juNotificationInbox .mutedJ{margin-left:auto;white-space:nowrap}
+.juNotificationInbox .events{max-height:114px;overflow:auto}
+.juNotificationInbox .events button{justify-content:flex-start;gap:11px;width:100%;text-align:left;padding:0 12px 0 15px;min-height:38px;font-size:13px;transition:background-color .18s,opacity .24s,scale .35s var(--give)}
+.juNotificationInbox .events i{width:8px;height:8px;border-radius:50%;background:#339cff;flex:none;transition:scale .42s var(--give)}
+.juNotificationInbox .events button[aria-pressed=true] i{scale:0}
+.juNotificationInbox .events button[aria-pressed=true]:not(:hover){opacity:.58}
+
 @media(prefers-reduced-motion:reduce){.juNotificationInbox,.juNotificationInbox *,.juNotificationInbox *::after,.juNotificationInbox *::before{transition:none!important;animation:none!important}}`}</style>
       <div className="jr">
         <JellyBell size={21} />
         Inbox{" "}
-        <span key={read.length} className="count popJ">
-          {items.length - read.length}
+        <span className="count" aria-live="polite">
+          <span key={items.length - read.length} className="popJ">
+            {items.length - read.length}
+          </span>
         </span>
         <button
           type="button"

@@ -35,7 +35,7 @@ const sizeBox = function opticalBox(name,size){
  const r=Math.round(12000/(1+t*gain))/1000
  return [-r,-r,2*r,2*r].join(' ')
 };
-const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#FF4769\" viewBox=\"-11.905 -11.905 23.81 23.81\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><g transform=\"translate(0 0)rotate(180)scale(1)\"><path d=\"M-5-2L-9-5M-5 2H-10M-5 5L-9 8\" stroke=\"#FF4769\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g></g><g opacity=\"1\"><g transform=\"translate(0 0)rotate(0)scale(1)\"><path d=\"M-5-2L-9-5M-5 2H-10M-5 5L-9 8\" stroke=\"#FF4769\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g></g><g opacity=\"1\"><circle cx=\"0\" cy=\"-6.14\" r=\"4.48\" fill=\"#FF4769\"/></g><g opacity=\"1\"><rect x=\"-6.2\" y=\"-4.1\" width=\"12.4\" height=\"14.5\" rx=\"6.15\" fill=\"#FF4769\"/></g><g opacity=\"1\"><rect x=\"-1\" y=\"1\" width=\"2\" height=\"7\" rx=\"1\" fill=\"white\"/></g></g></svg>";
+const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#FF4769\" viewBox=\"-11.905 -11.905 23.81 23.81\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><path d=\"M-5-2L-9-5M-5 2H-10M-5 5L-9 8\" stroke=\"#FF4769\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g><g opacity=\"1\"><path d=\"M5-2L9-5M5 2H10M5 5L9 8\" stroke=\"#FF4769\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g><g opacity=\"1\"><circle cx=\"0\" cy=\"-6.14\" r=\"4.48\" fill=\"#FF4769\"/></g><g opacity=\"1\"><rect x=\"-6.2\" y=\"-4.1\" width=\"12.4\" height=\"14.5\" rx=\"6.15\" fill=\"#FF4769\"/></g><g opacity=\"1\"><rect x=\"-1\" y=\"1\" width=\"2\" height=\"7\" rx=\"1\" fill=\"white\"/></g></g></svg>";
 const defaultParts = undefined;
 export const JellyBug = forwardRef(function JellyBug(
   { color, endColor = color ? "same" : undefined, partColors = defaultParts, size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
@@ -149,7 +149,7 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
             })(i, move(dx, dy) + around(x, y, rot(r) + scale(sx, sy)), o), a = K(), b = K(.105), c = K(.2), l = (H(), 
             E(.055, .76), B(.04, .33, .78)), pi = Math.PI;
             let z = 9 * l * Math.sin(6 * pi * t);
-            M(0, 0, 0, 0, 0, z), M(1, 0, 0, 0, 0, -z), M(2, 0, -6, 1.4 * a - 1.3 * c, -.9 * b), 
+            M(0, 0, 2, 0, 0, z), M(1, 0, 2, 0, 0, -z), M(2, 0, -6, 1.1 * a - 1.1 * c, -.42 * b), 
             M(4, 0, 1, 0, 0, 0, 1, 1 - .41 * b);
             break;
           }

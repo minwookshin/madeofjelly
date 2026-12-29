@@ -52,7 +52,7 @@ function add() {
     const target = resolve(dir, file);
     copyFileSync(
       fileURLToPath(
-        new URL((ui ? "../source/ui/" : "../source/icons/") + file, import.meta.url),
+        new URL((ui ? ".../source/icons/ui/" : "../source/icons/") + file, import.meta.url),
       ),
       target,
       constants.COPYFILE_EXCL,

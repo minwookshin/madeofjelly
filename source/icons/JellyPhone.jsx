@@ -35,7 +35,7 @@ const sizeBox = function opticalBox(name,size){
  const r=Math.round(12000/(1+t*gain))/1000
  return [-r,-r,2*r,2*r].join(' ')
 };
-const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#22CA91\" viewBox=\"-11.905 -11.905 23.81 23.81\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><path fill=\"#22CA91\" d=\"M-10-7Q-10-10-6-10Q-4-10-2-4L-5-1Q-3 3 1 5L4 2Q10 4 10 6Q10 10 7 10C-1 10-10 1-10-7\"/></g><g opacity=\"0\"><path d=\"M2-6q4 0 4 4\" stroke=\"#22CA91\" stroke-width=\"2.56\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g></g></svg>";
+const artwork = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" data-color=\"#22CA91\" viewBox=\"-11.905 -11.905 23.81 23.81\" style=\"overflow:visible\"><g xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"1\"><path fill=\"#22CA91\" d=\"M-10.25-5.95C-10.95-10.35-5.3-12.3-3.35-8.65L-1.92-5.8Q-1.1-4.05-2.62-2.7L-3.67-1.75Q-4.32-1.17-3.82-.32Q-2.46 2.46.32 3.82Q1.17 4.32 1.75 3.67L2.7 2.62Q4.05 1.1 5.8 1.92L8.65 3.35C12.3 5.3 10.35 10.95 5.95 10.25C-2.4 9.07-9.07 2.4-10.25-5.95Z\"/></g><g opacity=\"0\"><path d=\"M2-5.6Q5.6-5.25 5.8-2\" stroke=\"#22CA91\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g><g opacity=\"0\"><path d=\"M2-9.5Q9.1-9.2 9.7-2\" stroke=\"#22CA91\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/></g></g></svg>";
 const defaultParts = undefined;
 export const JellyPhone = forwardRef(function JellyPhone(
   { color, endColor = color ? "same" : undefined, partColors = defaultParts, size = 24, speed = 1, trigger = "click", cutout = false, sound = "off", ...props }, ref
@@ -146,9 +146,13 @@ function animate(slot, speed = 1, mode = "click", button = slot, cut, sound) {
             const K = (d = 0) => B(d, d + .235, d + .55) - .14 * B(d + .46, d + .605, d + .795), H = (d = 0) => E(d, d + .265) - E(d + .417, d + .78), M = (i, x, y, dx = 0, dy = 0, r = 0, sx = 1, sy = sx, o = 1) => ((i, tr = "", alpha = 1) => {
               var x;
               set(paths[i], tr), x = alpha, paths[i].setAttribute("opacity", clamp(x));
-            })(i, move(dx, dy) + around(x, y, rot(r) + scale(sx, sy)), o), a = K(), u = (K(.105), 
-            K(.2), H(), E(.055, .76)), l = B(.04, .33, .78), pi = Math.PI;
-            M(0, 0, 0, 0, 0, -10 * a + 9 * l * Math.sin(7 * pi * t)), M(1, 2, -2, 1.3 * u, -1.3 * u, 0, .34 + 1.2 * u, .34 + 1.2 * u, l);
+            })(i, move(dx, dy) + around(x, y, rot(r) + scale(sx, sy)), o), a = K(), l = (K(.105), 
+            K(.2), H(), E(.055, .76), B(.04, .33, .78)), pi = Math.PI;
+            M(0, 0, 0, 0, 0, -8 * a + 6 * l * Math.sin(7 * pi * t));
+            for (let i = 1; i <= 2; i++) {
+              const z = K(.14 * (i - 1));
+              M(i, 2, -2, 0, 0, 0, .62 + .4 * z, .62 + .4 * z, Math.max(0, z));
+            }
             break;
           }
         }

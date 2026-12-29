@@ -59,7 +59,7 @@ function ElasticPopover({
 .juElasticPopover.stackJ{flex-direction:column;align-items:stretch}
 .juElasticPopover .popJ{animation:ElasticPopoverpop .46s both}
 @keyframes ElasticPopoverpop{0%{opacity:0;filter:blur(3px);scale:.89 .72;translate:0 5px}45%{opacity:1;filter:none;scale:1.025 1.065;translate:0 -1px}73%{scale:.99 .985}100%{scale:1;translate:0}}
-.juElasticPopover{width:auto;padding:5px}.juElasticPopover span{transition:rotate .4s var(--give)}.juElasticPopover .choices{transform-origin:top center;display:flex;gap:2px;padding:2px}.juElasticPopover .choices button{flex-direction:column;font-size:12px;padding:9px}
+.juElasticPopover{width:auto;padding:5px}.juElasticPopover span{transition:rotate .4s var(--give)}.juElasticPopover .choices{transform-origin:top center;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.juElasticPopover .choices button{flex-direction:column;font-size:12px;padding:9px 0;gap:5px;border-radius:18px}
 .juElasticPopover button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .juElasticPopover button:active:not(:disabled){scale:.95 .89;transition-duration:.085s}
 .juElasticPopover button:disabled{scale:1}
@@ -69,13 +69,13 @@ function ElasticPopover({
 
 .juElasticPopover{height:46px;width:112px;overflow:visible;background:none;z-index:1;padding:0}
 .juElasticPopover>div{position:absolute;left:50%;top:0;translate:-50% 0;padding:5px;background:var(--paperJ);border-radius:24px;transition:width .46s var(--give);width:100%;overflow:hidden}
-.juElasticPopover[data-open=true]>div{width:min(210px,90vw)}
-.juElasticPopover>div>button{margin:auto}
+.juElasticPopover[data-open=true]>div{width:min(212px,90vw)}
+.juElasticPopover>div>button{margin:auto;width:100%;max-width:102px}
 .juElasticPopover span{display:grid}
 .juElasticPopover .reveal{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.23,1.22,.35,1)}
 .juElasticPopover[data-open=true] .reveal{grid-template-rows:1fr}
-.juElasticPopover .choices{min-height:0;overflow:hidden;justify-content:center;padding:0}
-.juElasticPopover .choices button{min-width:56px;transition:transform .4s var(--give),opacity .2s,scale .38s var(--give)}
+.juElasticPopover .choices{min-height:0;overflow:hidden}
+.juElasticPopover .choices button{min-width:0;transition:transform .4s var(--give),opacity .2s,scale .38s var(--give)}
 .juElasticPopover[data-open=false] .choices button{opacity:0;transform:translateY(-16px) scale(.65)}
 .juElasticPopover[data-open=true] .choices button:nth-child(2){transition-delay:35ms}
 .juElasticPopover[data-open=true] .choices button:last-child{transition-delay:70ms}

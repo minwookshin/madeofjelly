@@ -69,14 +69,22 @@ export function DataTable({
 .juDataTable.stackJ{flex-direction:column;align-items:stretch}
 .juDataTable .popJ{animation:DataTablepop .46s both}
 @keyframes DataTablepop{0%{opacity:0;filter:blur(3px);scale:.89 .72;translate:0 5px}45%{opacity:1;filter:none;scale:1.025 1.065;translate:0 -1px}73%{scale:.99 .985}100%{scale:1;translate:0}}
-.juDataTable{padding:9px;max-height:202px;overflow:auto;align-items:flex-start}.juDataTable table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.juDataTable td{padding:8px 10px;border-top:1px solid #9494a726}.juDataTable td:last-child{text-align:right}.juDataTable th:last-child button{margin-left:auto}.juDataTable th{opacity:.72}
-.juDataTable button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.juDataTable button:active:not(:disabled){scale:.95 .89;transition-duration:.085s}
-.juDataTable button:disabled{scale:1}
-.juDataTable button.darkJ:hover{background:color-mix(in srgb,var(--inkJ) 88%,var(--paperJ))}
-.juDataTable button.softJ:hover{background:color-mix(in srgb,var(--inkJ) 11%,transparent)}
-.juDataTable .jr>svg,.juDataTable button>svg{flex-shrink:0}
-.juDataTable table{table-layout:fixed}.juDataTable td{overflow-wrap:anywhere}.juDataTable th button{gap:6px}.juDataTable tbody tr{transition:background .2s}.juDataTable tbody tr:hover{background:var(--fog)}
+
+.juDataTable{padding:9px;max-height:210px;overflow:auto;align-items:flex-start}
+.juDataTable table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed}
+.juDataTable td{padding:9px 12px;border-top:1px solid #9494a726;overflow-wrap:anywhere;transition:background-color .2s}
+.juDataTable td:last-child{text-align:right}
+.juDataTable th{padding:0 0 6px;text-align:left}
+.juDataTable th button{min-height:32px;padding:0 10px 0 12px;gap:6px;color:color-mix(in srgb,var(--inkJ) 72%,transparent);font-weight:640}
+.juDataTable th:last-child button{margin-left:auto;flex-direction:row-reverse;padding-inline:10px 12px}
+.juDataTable .sortJ{display:grid;transition:rotate .4s var(--give),opacity .18s}
+.juDataTable [aria-sort=none] .sortJ{opacity:0}
+.juDataTable [aria-sort=none] button:hover .sortJ{opacity:.5}
+.juDataTable [aria-sort=ascending] .sortJ{rotate:180deg}
+.juDataTable tbody tr:hover td{background:var(--fog)}
+.juDataTable tbody tr:hover td:first-child{border-radius:12px 0 0 12px}
+.juDataTable tbody tr:hover td:last-child{border-radius:0 12px 12px 0}
+
 @media(prefers-reduced-motion:reduce){.juDataTable,.juDataTable *,.juDataTable *::after,.juDataTable *::before{transition:none!important;animation:none!important}}`}</style>
       <table>
         <thead>
@@ -98,13 +106,9 @@ export function DataTable({
                   }}
                 >
                   {x}
-                  {i === col && (
-                    <JellyChevron
-                      trigger="manual"
-                      size={14}
-                      style={{ rotate: asc ? "180deg" : "0deg" }}
-                    />
-                  )}
+                  <span className="sortJ">
+                    <JellyChevron trigger="manual" size={14} />
+                  </span>
                 </button>
               </th>
             ))}
